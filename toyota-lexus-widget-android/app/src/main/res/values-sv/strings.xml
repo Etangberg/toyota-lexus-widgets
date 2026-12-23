@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Toyota &amp; Lexus Widget</string>
+
+    <string name="widget_1x1_name">Bilklimat (1×1)</string>
+    <string name="widget_1x1_description">Kompakt 1×1-knapp för att starta/stoppa klimat (Lexus &amp; Toyota)</string>
+    <string name="widget_2x1_name">Klimat &amp; Hazard (2×1)</string>
+    <string name="widget_2x1_description">Kompakt 2×1-widget med Klimat och Hazard</string>
+    <string name="widget_4x2_name">Bilkontroller (4×2)</string>
+    <string name="widget_4x2_description">Full 4×2-widget med Klimat, Hazard, Lås, Lås upp och Status</string>
+
+    <string name="cd_refresh">Uppdatera bilstatus</string>
+    <string name="cd_car">Bil</string>
+    <string name="cd_climate">Starta eller stoppa klimat</string>
+    <string name="cd_hazards">Blinka varningsblinkers</string>
+    <string name="cd_lock">Lås dörrar</string>
+    <string name="cd_unlock">Lås upp dörrar</string>
+    <string name="cd_toggle_theme">Byt mellan ljust och mörkt tema</string>
+    <string name="cd_brand_logo">Märkeslogotyp</string>
+
+    <string name="widget_setup_title">Bil-setup</string>
+    <string name="widget_tap_to_sign_in">Tryck för att logga in</string>
+    <string name="widget_compact_setup">Logga in</string>
+    <string name="widget_compact_busy">…</string>
+    <string name="widget_compact_confirm">Bekräfta</string>
+    <string name="widget_compact_tap_again">Tryck igen</string>
+    <string name="widget_compact_stop">Stopp</string>
+
+    <string name="btn_sending">Skickar…</string>
+    <string name="btn_confirm_climate">Bekräfta AC?</string>
+    <string name="btn_start_climate">Starta klimat</string>
+    <string name="btn_stop_climate">Stoppa klimat</string>
+    <string name="btn_climate_temp">Klimat %1$s</string>
+    <string name="btn_flashing">Blinkar…</string>
+    <string name="btn_hazard_short">Hazard</string>
+    <string name="btn_hazards">Hazard</string>
+    <string name="btn_hazards_on">Hazard På</string>
+    <string name="btn_hazards_off">Hazard Av</string>
+    <string name="btn_locking">Låser…</string>
+    <string name="btn_lock">Lås</string>
+    <string name="btn_unlocking">Låser upp…</string>
+    <string name="btn_confirm">Bekräfta?</string>
+    <string name="btn_unlock">Lås upp</string>
+
+    <string name="state_locked">Låst</string>
+    <string name="state_unlocked">Olåst</string>
+    <string name="state_ac_on">Klimat På</string>
+    <string name="state_ready">Redo</string>
+
+    <string name="status_refreshed">Status uppdaterad</string>
+    <string name="status_starting_climate">Startar klimat…</string>
+    <string name="status_stopping_climate">Stoppar klimat…</string>
+    <string name="status_triggering_hazards">Startar hazard…</string>
+    <string name="status_stopping_hazards">Stoppar hazard…</string>
+    <string name="status_locking">Låser dörrar…</string>
+    <string name="status_unlocking">Låser upp dörrar…</string>
+    <string name="status_refreshing">Uppdaterar status…</string>
+    <string name="status_signing_in">Loggar in på Toyota / Lexus Europa…</string>
+    <string name="status_loading_vehicles">Hämtar bilar &amp; känner av märke…</string>
+    <string name="status_no_vehicles">Inloggad, men inga anslutna bilar hittades.</string>
+    <string name="status_connected">Ansluten till %1$s</string>
+    <string name="status_climate_already_off">Klimatet var redan av (synkat)</string>
+
+    <string name="confirm_unlock_hint">Tryck Lås upp igen för att bekräfta</string>
+    <string name="confirm_climate_hint">Tryck Klimat igen för att bekräfta</string>
+
+    <string name="toast_open_to_sign_in">Öppna Toyota &amp; Lexus Widget för att logga in</string>
+    <string name="toast_enter_credentials">Ange din e-post och lösenord för Toyota / Lexus</string>
+    <string name="toast_sign_in_first">Logga in och välj en bil först</string>
+    <string name="toast_pin_manual">Lägg till manuellt: håll inne på hemskärmen → Widgets → %1$s</string>
+
+    <string name="badge_signed_in">Inloggad: %1$s (%2$s Europa)</string>
+    <string name="badge_signed_out">Ej inloggad • Region: Europa (Sverige)</string>
+    <string name="banner_initial">Logga in med ditt MyToyota- eller Lexus Link+-konto — appen byter stil automatiskt efter din bil.</string>
+
+    <string name="section_account">Toyota / Lexus Europa-konto</string>
+    <string name="hint_email">E-post</string>
+    <string name="hint_password">Lösenord</string>
+    <string name="btn_sign_in">Logga in &amp; synka</string>
+    <string name="btn_sign_out">Logga ut</string>
+
+    <string name="section_vehicle_climate">Bil &amp; klimatinställningar</string>
+    <string name="hint_custom_vehicle_name">Bilnamn på widget (valfritt)</string>
+    <string name="btn_save">Spara</string>
+    <string name="toast_vehicle_name_saved">Bilnamn sparat: %1$s</string>
+    <string name="toast_vehicle_name_reset">Återställt till standardnamn: %1$s</string>
+    <string name="label_target_temp">Måltemperatur för klimat</string>
+    <string name="label_front_defrost">Inkludera framrutedefroster</string>
+    <string name="label_rear_defog">Inkludera bakrutevärme</string>
+    <string name="label_steering_heater">Inkludera rattvärme</string>
+    <string name="label_driver_seat">Förarstol</string>
+    <string name="label_passenger_seat">Passagerarstol</string>
+    <string name="seat_off">Av</string>
+    <string name="seat_heater">Värme</string>
+    <string name="seat_ventilation">Ventilation</string>
+    <string name="label_confirm_unlock">Kräv dubbeltryck för Lås upp på widget</string>
+    <string name="label_confirm_climate">Kräv dubbeltryck för Klimat (sparar kvot)</string>
+    <string name="caps_fallback">Funktioner rapporterades ej (kommandon aktiverade ändå)</string>
+
+    <string name="section_widgets">Hemskärmswidgetar</string>
+    <string name="section_widgets_subtitle">Välj en eller kombinera flera layouter — alla anpassas automatiskt efter bilmärke &amp; tema.</string>
+    <string name="btn_add_widget_1x1">Lägg till 1×1 Klimat-widget</string>
+    <string name="btn_add_widget_2x1">Lägg till 2×1 Klimat &amp; Hazard-widget</string>
+    <string name="btn_add_widget_4x2">Lägg till 4×2 Full kontroll-widget</string>
+
+    <string name="section_test_controls">Testa fjärrkommandon</string>
+    <string name="btn_refresh_status">Uppdatera live-status (väck bilen)</string>
+
+    <string name="section_appearance">Utseende &amp; märkesstil</string>
+    <string name="label_theme_mode">Färgtema</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Mörkt</string>
+    <string name="theme_light">Ljust</string>
+    <string name="label_brand_style">Märkesprofil</string>
+    <string name="brand_auto">Auto</string>
+    <string name="brand_lexus">Lexus</string>
+    <string name="brand_toyota">Toyota</string>
+    <string name="label_widget_match_theme">Anpassa hemskärmswidgetar efter tema</string>
+
+    <string name="section_updates">Uppdateringar &amp; API-status</string>
+    <string name="update_version_summary">Installerad: v%1$s • API-version: %2$s</string>
+    <string name="update_up_to_date">Uppdaterad (kollas dagligen via GitHub Releases &amp; pytoyoda)</string>
+    <string name="update_available_banner">Ny version tillgänglig: v%1$s</string>
+    <string name="upstream_api_changed">Toyota/Lexus EU-API uppdaterades till %1$s — aktivera header nu eller uppdatera appen.</string>
+    <string name="btn_check_updates">Sök efter uppdateringar</string>
+    <string name="btn_download_update">Ladda ner &amp; uppdatera (v%1$s)</string>
+    <string name="btn_apply_api_version">Använd API-header %1$s</string>
+    <string name="btn_reset_api_version">Återställ API-header</string>
+    <string name="status_checking_updates">Kollar GitHub Releases &amp; EU-API…</string>
+    <string name="status_downloading_update">Laddar ner v%1$s…</string>
+    <string name="toast_allow_unknown_apps">Tillåt \"Installera okända appar\" för Toyota &amp; Lexus Widget och tryck på Uppdatera igen.</string>
+    <string name="toast_api_version_applied">Skickar nu EU API-header %1$s</string>
+    <string name="toast_api_version_reset">API-header återställd till %1$s</string>
+
+    <string name="notif_channel_updates_name">App- &amp; API-uppdateringar</string>
+    <string name="notif_channel_updates_desc">Notiser när en ny APK-uppdatering finns eller när Toyota/Lexus EU-API ändras</string>
+    <string name="notif_app_update_title">Toyota &amp; Lexus Widget v%1$s tillgänglig</string>
+    <string name="notif_app_update_body">Tryck för att ladda ner och uppdatera till v%1$s.</string>
+    <string name="notif_upstream_api_title">Toyota/Lexus EU-API ändrades (%1$s)</string>
+    <string name="notif_upstream_api_body">pytoyoda uppdaterades till %1$s. Öppna appen för att aktivera header eller uppdatera.</string>
+    <string name="notif_api_breakage_title">Bil-API-fel (%1$d) — uppdatering kan behövas</string>
+
+    <string name="nav_vehicle">Klimat</string>
+    <string name="nav_widgets">Widgetar</string>
+    <string name="nav_remote">Fjärr</string>
+    <string name="nav_account">Konto</string>
+    <string name="brand_wordmark_lexus">LEXUS</string>
+    <string name="brand_subtitle_lexus">LINK WIDGET</string>
+    <string name="brand_wordmark_toyota">TOYOTA</string>
+    <string name="brand_subtitle_toyota">MYTOYOTA WIDGET</string>
+    <string name="section_comfort">Kupé &amp; komfort</string>
+    <string name="section_safety">Widgetsäkerhet</string>
+    <string name="signed_out_tab_hint">Logga in under fliken Konto — appen anpassar automatiskt tema, logotyp och typsnitt efter din Lexus eller Toyota.</string>
+    <string name="btn_go_to_account">Gå till Konto</string>
+
+    <string name="section_log">Aktivitetslogg</string>
+    <string name="btn_clear">Rensa</string>
+    <string name="log_empty">Ingen aktivitet ännu.</string>
+</resources>

@@ -1,0 +1,71 @@
+name: Build iOS IPA (SideStore)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "toyota-lexus-widget-ios/**"
+      - ".github/workflows/build-ios-ipa.yml"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: toyota-lexus-widget-ios
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Ensure fallback brand assets exist for public repo builds
+        run: |
+          python3 - <<'PY'
+          import os, struct, zlib
+          from pathlib import Path
+
+          def write_png(path, rgba=(200, 169, 126, 255), w=1024, h=1024):
+              path.parent.mkdir(parents=True, exist_ok=True)
+              if path.exists():
+                  return
+              # Minimal valid RGBA PNG generator (no external deps needed)
+              raw = b"".join(b"\x00" + bytes(rgba) * w for _ in range(h))
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+              ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+              path.write_bytes(png)
+
+          # Fallback icons & brand emblems when proprietary brand PNGs are not committed to public git
+          write_png(Path("App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"), (22, 24, 30, 255), 1024, 1024)
+          write_png(Path("App/Assets.xcassets/LexusIcon.appiconset/AppIcon-1024.png"), (22, 24, 30, 255), 1024, 1024)
+          write_png(Path("App/Assets.xcassets/ToyotaIcon.appiconset/AppIcon-1024.png"), (235, 10, 30, 255), 1024, 1024)
+          for name, color in [
+              ("BrandLogoLexusLight", (20, 23, 31, 255)),
+              ("BrandLogoLexusDark", (224, 195, 152, 255)),
+              ("BrandLogoToyotaLight", (20, 23, 31, 255)),
+              ("BrandLogoToyotaDark", (235, 10, 30, 255)),
+          ]:
+              write_png(Path(f"Shared/SharedAssets.xcassets/{name}.imageset/{name}.png"), color, 120, 80)
+
+          # Ensure Resources/Fonts directory exists even when proprietary OTFs are excluded from public git
+          fonts_dir = Path("Resources/Fonts")
+          fonts_dir.mkdir(parents=True, exist_ok=True)
+          if not any(fonts_dir.glob("*.otf")):
+              (fonts_dir / ".gitkeep").write_text("")
+          PY
+
+      - name: Generate Xcode project and build SideStore IPA
+        run: |
+          chmod +x build-ipa.sh
+          ./build-ipa.sh
+
+      - name: Upload SideStore IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ToyotaLexusWidget-iOS-IPA
+          path: toyota-lexus-widget-ios/build/ToyotaLexusWidget-*.ipa
+          if-no-files-found: error

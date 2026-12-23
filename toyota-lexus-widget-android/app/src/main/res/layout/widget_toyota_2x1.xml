@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot2x1"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_container"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:id="@+id/btnClimate2x1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_widget_btn_default"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <ImageView
+            android:id="@+id/ivClimate2x1"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@string/cd_climate"
+            android:src="@drawable/ic_climate" />
+
+        <TextView
+            android:id="@+id/tvBtnClimate2x1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/univers_bold"
+            android:maxLines="1"
+            android:text="21°"
+            android:textColor="#FFF8FAFC"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnHazards2x1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_widget_btn_default"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <ImageView
+            android:id="@+id/ivHazard2x1"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@string/cd_hazards"
+            android:src="@drawable/ic_hazard" />
+
+        <TextView
+            android:id="@+id/tvBtnHazards2x1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/univers_bold"
+            android:maxLines="1"
+            android:text="@string/btn_hazard_short"
+            android:textColor="#FFF8FAFC"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+</LinearLayout>

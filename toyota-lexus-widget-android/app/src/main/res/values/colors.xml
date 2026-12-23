@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LEXUS LIGHT: Sonic Silver-Grey -->
+    <color name="lexus_surface_bg">#E2E5E9</color>
+    <color name="lexus_card_bg">#F4F5F7</color>
+    <color name="lexus_card_bg_elevated">#DCE1E8</color>
+    <color name="lexus_card_stroke">#C3C9D2</color>
+    <color name="lexus_divider_hairline">#1C141820</color>
+    <color name="lexus_nav_bg">#ECEEF1</color>
+    <color name="lexus_nav_indicator">#1A1A1E26</color>
+    <color name="lexus_text_primary">#12151C</color>
+    <color name="lexus_text_secondary">#525B69</color>
+    <color name="lexus_accent">#1A1E26</color>
+    <color name="lexus_accent_bright">#1A1E26</color>
+    <color name="lexus_section_label">#7A5E2F</color>
+    <color name="lexus_accent_subtle">#DCE1E8</color>
+    <color name="lexus_on_primary_btn">#F5F6F8</color>
+    <color name="lexus_slider_track_inactive">#3012151C</color>
+    <color name="lexus_header_start">#EFF1F4</color>
+    <color name="lexus_header_end">#D9DDE3</color>
+    <color name="lexus_panel_start">#EAECEF</color>
+    <color name="lexus_panel_end">#DFE3E9</color>
+    <color name="lexus_panel_stroke">#C2C8D1</color>
+    <color name="lexus_badge_fill">#14141820</color>
+    <color name="lexus_badge_stroke">#33141820</color>
+    <color name="lexus_badge_text">#1A1E26</color>
+
+    <!-- TOYOTA LIGHT: Architectural Silver-Grey + Signature Red -->
+    <color name="toyota_surface_bg">#E5E8EC</color>
+    <color name="toyota_card_bg">#F6F7F9</color>
+    <color name="toyota_card_bg_elevated">#DFE4EA</color>
+    <color name="toyota_card_stroke">#C5CBD4</color>
+    <color name="toyota_divider_hairline">#1C12161E</color>
+    <color name="toyota_nav_bg">#EFF1F4</color>
+    <color name="toyota_nav_indicator">#1EEB0A1E</color>
+    <color name="toyota_text_primary">#12161E</color>
+    <color name="toyota_text_secondary">#545E6E</color>
+    <color name="toyota_accent">#D60A1C</color>
+    <color name="toyota_accent_bright">#C8091A</color>
+    <color name="toyota_section_label">#C8091A</color>
+    <color name="toyota_accent_subtle">#1AE60A1E</color>
+    <color name="toyota_on_primary_btn">#FFFFFF</color>
+    <color name="toyota_slider_track_inactive">#3012161E</color>
+    <color name="toyota_header_start">#F2F4F7</color>
+    <color name="toyota_header_end">#DCE0E6</color>
+    <color name="toyota_panel_start">#ECEFF3</color>
+    <color name="toyota_panel_end">#E1E5EB</color>
+    <color name="toyota_panel_stroke">#C4CAD3</color>
+    <color name="toyota_badge_fill">#1412161E</color>
+    <color name="toyota_badge_stroke">#3312161E</color>
+    <color name="toyota_badge_text">#12161E</color>
+
+    <color name="accent_blue">#0284C7</color>
+</resources>

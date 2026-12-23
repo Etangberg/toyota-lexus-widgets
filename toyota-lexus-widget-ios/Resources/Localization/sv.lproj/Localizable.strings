@@ -1,0 +1,125 @@
+"nav_vehicle" = "Klimat";
+"nav_widgets" = "Widgetar";
+"nav_remote" = "Fjärr";
+"nav_account" = "Konto";
+
+"banner_initial" = "Logga in med ditt MyToyota- eller Lexus Link+-konto — appen byter stil automatiskt efter din bil.";
+"signed_out_tab_hint" = "Logga in under fliken Konto — appen anpassar automatiskt tema, logotyp, typsnitt och appikon efter din Lexus eller Toyota.";
+"btn_go_to_account" = "Gå till Konto";
+
+"section_vehicle_climate" = "Bil & klimatinställningar";
+"section_comfort" = "Kupé & komfort";
+"section_safety" = "Widgetsäkerhet";
+"section_widgets" = "Hemskärmswidgetar";
+"section_widgets_subtitle" = "Alla 3 interaktiva iOS-widgetar anpassas automatiskt efter bilmärke, typsnitt, logotyp och ljust/mörkt tema.";
+"section_test_controls" = "Testa fjärrkommandon";
+"section_log" = "Aktivitetslogg";
+"section_account" = "Toyota / Lexus Europa-konto";
+"section_appearance" = "Utseende & märkesstil";
+"section_api_status" = "EU API-status";
+
+"hint_custom_vehicle_name" = "Bilnamn på widget (valfritt)";
+"hint_email" = "E-post";
+"hint_password" = "Lösenord";
+"btn_save" = "Spara";
+"btn_clear" = "Rensa";
+"btn_sign_in" = "Logga in & synka";
+"btn_sign_out" = "Logga ut";
+
+"label_target_temp" = "Måltemperatur för klimat";
+"label_front_defrost" = "Inkludera framrutedefroster";
+"label_rear_defog" = "Inkludera bakrutevärme";
+"label_steering_heater" = "Inkludera rattvärme";
+"label_driver_seat" = "Förarstol";
+"label_passenger_seat" = "Passagerarstol";
+"seat_off" = "Av";
+"seat_heater" = "Värme";
+"seat_ventilation" = "Ventilation";
+"label_confirm_unlock" = "Kräv dubbeltryck för Lås upp på widget";
+"label_confirm_climate" = "Kräv dubbeltryck för Klimat";
+"caps_fallback" = "Funktioner rapporterades ej (kommandon aktiverade ändå)";
+
+"label_theme_mode" = "Färgtema";
+"theme_system" = "System";
+"theme_dark" = "Mörkt";
+"theme_light" = "Ljust";
+"label_brand_style" = "Märkesprofil";
+"brand_auto" = "Auto";
+"brand_lexus" = "Lexus";
+"brand_toyota" = "Toyota";
+"label_widget_match_theme" = "Anpassa hemskärmswidgetar efter tema";
+
+"widget_small_name" = "Bilklimat (Small)";
+"widget_small_desc" = "Kompakt 1-tryckswidget med bilnamn, status och Klimat på/av.";
+"widget_medium_2btn_name" = "Klimat & Hazard (Medium)";
+"widget_medium_2btn_desc" = "2-knapps interaktiv widget med Klimat och Varningsblinkers.";
+"widget_medium_4btn_name" = "Bilkontroller 4× (Medium)";
+"widget_medium_4btn_desc" = "4-knappswidget med Klimat, Hazard, Lås, Lås upp och Uppdatera.";
+"ios_widget_howto_title" = "Så lägger du till på iPhone";
+"ios_widget_howto_body" = "Håll inne på hemskärmen → tryck '+' uppe till vänster → sök \"Toyota & Lexus\" → välj Small eller Medium. Fungerar även i Apple Genvägar & Siri.";
+
+"widget_setup_title" = "Bil-setup";
+"widget_tap_to_sign_in" = "Öppna appen för att logga in";
+"widget_compact_stop" = "Stopp";
+
+"btn_sending" = "Skickar…";
+"btn_confirm_climate" = "Bekräfta AC?";
+"btn_start_climate" = "Starta klimat";
+"btn_stop_climate" = "Stoppa klimat";
+"btn_climate_temp" = "Klimat %@";
+"btn_flashing" = "Blinkar…";
+"btn_hazard_short" = "Hazard";
+"btn_hazards" = "Hazard";
+"btn_hazards_on" = "Hazard På";
+"btn_hazards_off" = "Hazard Av";
+"btn_lock" = "Lås";
+"btn_confirm" = "Bekräfta?";
+"btn_unlock" = "Lås upp";
+"btn_refresh_status" = "Uppdatera live-status (väck bilen)";
+
+"state_locked" = "Låst";
+"state_unlocked" = "Olåst";
+"state_ac_on" = "Klimat På";
+"state_ready" = "Redo";
+
+"res_doors_locked" = "Dörrar låsta";
+"res_doors_unlocked" = "Dörrar upplåsta";
+"res_hazards_on" = "Varningsblinkers på (60s)";
+"res_hazards_off" = "Varningsblinkers av";
+"res_climate_started" = "Klimat startat";
+"res_climate_stopped" = "Klimat stoppat";
+
+"status_refreshed" = "Status uppdaterad";
+"status_starting_climate" = "Startar klimat…";
+"status_stopping_climate" = "Stoppar klimat…";
+"status_triggering_hazards" = "Startar hazard…";
+"status_stopping_hazards" = "Stoppar hazard…";
+"status_locking" = "Låser dörrar…";
+"status_unlocking" = "Låser upp dörrar…";
+"status_refreshing" = "Uppdaterar status…";
+"status_signing_in" = "Loggar in på Toyota / Lexus Europa…";
+"status_loading_vehicles" = "Hämtar bilar & känner av märke…";
+"status_no_vehicles" = "Inloggad, men inga anslutna bilar hittades.";
+"status_connected" = "Ansluten till %@";
+"status_climate_already_off" = "Klimatet var redan av (synkat)";
+"status_checking_api" = "Kollar senaste pytoyoda EU API-version…";
+
+"confirm_unlock_hint" = "Tryck Lås upp igen för att bekräfta";
+"confirm_climate_hint" = "Tryck Klimat igen för att bekräfta";
+
+"toast_enter_credentials" = "Ange din e-post och lösenord för Toyota / Lexus";
+"toast_sign_in_first" = "Logga in och välj en bil först";
+"toast_vehicle_name_saved" = "Bilnamn sparat: %@";
+"toast_vehicle_name_reset" = "Återställt till standardnamn: %@";
+
+"badge_signed_in" = "Inloggad: %@ (%@ Europa)";
+"badge_signed_out" = "Ej inloggad • Region: Europa (Sverige)";
+
+"btn_check_api" = "Kolla EU API-version";
+"btn_apply_api_version" = "Använd API-header %@";
+"btn_reset_api_version" = "Återställ header";
+"upstream_api_changed" = "EU-API uppdaterades till %@ — tryck för att aktivera.";
+"api_up_to_date" = "EU API-header är uppdaterad.";
+"toast_api_version_applied" = "Skickar nu EU API-header %@";
+"toast_api_version_reset" = "API-header återställd till %@";
+"log_empty" = "Ingen aktivitet ännu.";

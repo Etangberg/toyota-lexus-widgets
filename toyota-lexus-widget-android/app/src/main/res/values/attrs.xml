@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="brandSurfaceBg" format="color" />
+    <attr name="brandCardBg" format="color" />
+    <attr name="brandCardBgElevated" format="color" />
+    <attr name="brandCardStroke" format="color" />
+    <attr name="brandDivider" format="color" />
+    <attr name="brandNavBg" format="color" />
+    <attr name="brandNavIndicator" format="color" />
+    <attr name="brandTextPrimary" format="color" />
+    <attr name="brandTextSecondary" format="color" />
+    <attr name="brandAccent" format="color" />
+    <attr name="brandAccentBright" format="color" />
+    <attr name="brandSectionLabel" format="color" />
+    <attr name="brandAccentSubtle" format="color" />
+    <attr name="brandOnPrimaryBtn" format="color" />
+    <attr name="brandSliderTrackInactive" format="color" />
+    <attr name="brandBadgeText" format="color" />
+    <attr name="brandWordmarkColor" format="color" />
+    <attr name="brandUpdateStatusColor" format="color" />
+    <attr name="brandHeaderBg" format="reference" />
+    <attr name="brandBadgeBg" format="reference" />
+    <attr name="brandPanelBg" format="reference" />
+    <attr name="brandLogo" format="reference" />
+    <attr name="brandThemeToggleIcon" format="reference" />
+    <attr name="brandNavItemColor" format="reference" />
+    <attr name="brandToggleBg" format="reference" />
+    <attr name="brandToggleText" format="reference" />
+    <attr name="brandNavIndicatorStyle" format="reference" />
+    <attr name="brandFontBold" format="reference" />
+    <attr name="brandFontLight" format="reference" />
+    <attr name="brandFontPill" format="reference" />
+</resources>

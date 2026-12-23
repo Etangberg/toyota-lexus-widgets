@@ -1,0 +1,125 @@
+"nav_vehicle" = "Climate";
+"nav_widgets" = "Widgets";
+"nav_remote" = "Remote";
+"nav_account" = "Account";
+
+"banner_initial" = "Sign in with your MyToyota or Lexus Link+ Europe account — theme adapts automatically.";
+"signed_out_tab_hint" = "Sign in on the Account tab — the app automatically adapts its theme, logo, font, and app icon to your Lexus or Toyota.";
+"btn_go_to_account" = "Go to Account";
+
+"section_vehicle_climate" = "Vehicle & Climate Settings";
+"section_comfort" = "Cabin & Comfort";
+"section_safety" = "Widget Safety";
+"section_widgets" = "Home Screen Widgets";
+"section_widgets_subtitle" = "All 3 interactive iOS widgets automatically match your car's brand, font, logo, and Light/Dark theme.";
+"section_test_controls" = "Test Remote Commands";
+"section_log" = "Activity Log";
+"section_account" = "Toyota / Lexus Europe Account";
+"section_appearance" = "Appearance & Brand Style";
+"section_api_status" = "EU API Version";
+
+"hint_custom_vehicle_name" = "Widget display name (optional)";
+"hint_email" = "Email";
+"hint_password" = "Password";
+"btn_save" = "Save";
+"btn_clear" = "Clear";
+"btn_sign_in" = "Sign In & Sync";
+"btn_sign_out" = "Sign Out";
+
+"label_target_temp" = "Climate Target Temperature";
+"label_front_defrost" = "Include Front Defroster";
+"label_rear_defog" = "Include Rear Defogger";
+"label_steering_heater" = "Include Steering Wheel Heater";
+"label_driver_seat" = "Driver Seat";
+"label_passenger_seat" = "Passenger Seat";
+"seat_off" = "Off";
+"seat_heater" = "Heater";
+"seat_ventilation" = "Ventilation";
+"label_confirm_unlock" = "Require double-tap to Unlock on widget";
+"label_confirm_climate" = "Require double-tap for Climate";
+"caps_fallback" = "Capabilities not reported (commands still enabled)";
+
+"label_theme_mode" = "Color theme";
+"theme_system" = "System";
+"theme_dark" = "Dark";
+"theme_light" = "Light";
+"label_brand_style" = "Brand style";
+"brand_auto" = "Auto";
+"brand_lexus" = "Lexus";
+"brand_toyota" = "Toyota";
+"label_widget_match_theme" = "Match home screen widgets to theme";
+
+"widget_small_name" = "Car Climate (Small)";
+"widget_small_desc" = "Compact 1-tap widget showing car name, status, and Climate start/stop.";
+"widget_medium_2btn_name" = "Climate & Hazard (Medium)";
+"widget_medium_2btn_desc" = "2-button interactive widget with Climate and Hazard Lights.";
+"widget_medium_4btn_name" = "Full Car Controls (Medium)";
+"widget_medium_4btn_desc" = "4-button widget with Climate, Hazards, Lock, Unlock, and Wake Refresh.";
+"ios_widget_howto_title" = "How to add on iPhone";
+"ios_widget_howto_body" = "Long-press your Home Screen → tap '+' (top left) → search \"Toyota & Lexus\" → pick Small or Medium. Also available in Apple Shortcuts & Siri.";
+
+"widget_setup_title" = "Car Setup";
+"widget_tap_to_sign_in" = "Open app to sign in";
+"widget_compact_stop" = "Stop";
+
+"btn_sending" = "Sending…";
+"btn_confirm_climate" = "Confirm AC?";
+"btn_start_climate" = "Start Climate";
+"btn_stop_climate" = "Stop Climate";
+"btn_climate_temp" = "Climate %@";
+"btn_flashing" = "Flashing…";
+"btn_hazard_short" = "Hazard";
+"btn_hazards" = "Hazards";
+"btn_hazards_on" = "Hazards On";
+"btn_hazards_off" = "Hazards Off";
+"btn_lock" = "Lock";
+"btn_confirm" = "Confirm?";
+"btn_unlock" = "Unlock";
+"btn_refresh_status" = "Refresh Live Status (Wake Car)";
+
+"state_locked" = "Locked";
+"state_unlocked" = "Unlocked";
+"state_ac_on" = "AC On";
+"state_ready" = "Ready";
+
+"res_doors_locked" = "Doors locked";
+"res_doors_unlocked" = "Doors unlocked";
+"res_hazards_on" = "Hazard lights on (60s)";
+"res_hazards_off" = "Hazard lights off";
+"res_climate_started" = "Climate started";
+"res_climate_stopped" = "Climate stopped";
+
+"status_refreshed" = "Status refreshed";
+"status_starting_climate" = "Starting climate…";
+"status_stopping_climate" = "Stopping climate…";
+"status_triggering_hazards" = "Triggering hazards…";
+"status_stopping_hazards" = "Stopping hazards…";
+"status_locking" = "Locking doors…";
+"status_unlocking" = "Unlocking doors…";
+"status_refreshing" = "Refreshing status…";
+"status_signing_in" = "Signing in to Toyota / Lexus Europe…";
+"status_loading_vehicles" = "Detecting vehicles & brand…";
+"status_no_vehicles" = "Signed in, but no connected vehicles found.";
+"status_connected" = "Connected to %@";
+"status_climate_already_off" = "Climate was already off (synced)";
+"status_checking_api" = "Checking upstream pytoyoda API version…";
+
+"confirm_unlock_hint" = "Tap Unlock again to confirm";
+"confirm_climate_hint" = "Tap Climate again to confirm";
+
+"toast_enter_credentials" = "Enter your Toyota / Lexus Europe email and password";
+"toast_sign_in_first" = "Sign in and select a vehicle first";
+"toast_vehicle_name_saved" = "Widget name saved: %@";
+"toast_vehicle_name_reset" = "Reset to default name: %@";
+
+"badge_signed_in" = "Signed in: %@ (%@ Europe)";
+"badge_signed_out" = "Not signed in • Region: Europe (Sweden)";
+
+"btn_check_api" = "Check EU API Version";
+"btn_apply_api_version" = "Apply API Header %@";
+"btn_reset_api_version" = "Reset Header";
+"upstream_api_changed" = "EU API updated to %@ — tap Apply to update header.";
+"api_up_to_date" = "EU API header is up to date.";
+"toast_api_version_applied" = "Now sending EU API header %@";
+"toast_api_version_reset" = "API header reset to %@";
+"log_empty" = "No activity yet.";

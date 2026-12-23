@@ -17,12 +17,18 @@ local.properties
 **/logo_*_dark.png
 **/logo_*_light.png
 **/ic_launcher_emblem.png
+**/BrandLogo*.png
+**/AppIcon-1024.png
 google-services.json
 
-# Built APK binaries (distributed via GitHub Releases, not git history)
+# Built binaries & Xcode artifacts (distributed via Releases/Drive, not git history)
 *.apk
 *.aab
 *.ap_
+*.ipa
+*.zip
+*.xcodeproj/
+DerivedData/
 
 # OS / editor noise
 .DS_Store

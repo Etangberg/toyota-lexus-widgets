@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Unified.Lexus" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/lexus_accent</item>
+        <item name="colorOnPrimary">@color/lexus_on_primary_btn</item>
+        <item name="colorPrimaryContainer">@color/lexus_accent_subtle</item>
+        <item name="colorOnPrimaryContainer">@color/lexus_accent_bright</item>
+        <item name="colorControlActivated">@color/lexus_accent</item>
+        <item name="colorSecondary">@color/accent_blue</item>
+        <item name="colorSecondaryContainer">@color/lexus_nav_indicator</item>
+        <item name="colorOnSecondaryContainer">@color/lexus_accent_bright</item>
+        <item name="colorSurface">@color/lexus_card_bg</item>
+        <item name="colorSurfaceContainer">@color/lexus_nav_bg</item>
+        <item name="colorOnSurface">@color/lexus_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/lexus_text_secondary</item>
+        <item name="colorOutline">@color/lexus_card_stroke</item>
+        <item name="android:fontFamily">@font/nobel</item>
+        <item name="fontFamily">@font/nobel</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/lexus_surface_bg</item>
+
+        <item name="brandSurfaceBg">@color/lexus_surface_bg</item>
+        <item name="brandCardBg">@color/lexus_card_bg</item>
+        <item name="brandCardBgElevated">@color/lexus_card_bg_elevated</item>
+        <item name="brandCardStroke">@color/lexus_card_stroke</item>
+        <item name="brandDivider">@color/lexus_divider_hairline</item>
+        <item name="brandNavBg">@color/lexus_nav_bg</item>
+        <item name="brandNavIndicator">@color/lexus_nav_indicator</item>
+        <item name="brandTextPrimary">@color/lexus_text_primary</item>
+        <item name="brandTextSecondary">@color/lexus_text_secondary</item>
+        <item name="brandAccent">@color/lexus_accent</item>
+        <item name="brandAccentBright">@color/lexus_accent_bright</item>
+        <item name="brandSectionLabel">@color/lexus_section_label</item>
+        <item name="brandAccentSubtle">@color/lexus_accent_subtle</item>
+        <item name="brandOnPrimaryBtn">@color/lexus_on_primary_btn</item>
+        <item name="brandSliderTrackInactive">@color/lexus_slider_track_inactive</item>
+        <item name="brandBadgeText">@color/lexus_badge_text</item>
+        <item name="brandWordmarkColor">@color/lexus_accent_bright</item>
+        <item name="brandUpdateStatusColor">@color/lexus_accent_bright</item>
+        <item name="brandHeaderBg">@drawable/bg_lexus_header</item>
+        <item name="brandBadgeBg">@drawable/bg_lexus_badge</item>
+        <item name="brandPanelBg">@drawable/bg_lexus_temp_panel</item>
+        <item name="brandLogo">@drawable/logo_lexus_brand</item>
+        <item name="brandThemeToggleIcon">@drawable/ic_theme_toggle_lexus</item>
+        <item name="brandNavItemColor">@color/nav_item_color_lexus</item>
+        <item name="brandToggleBg">@color/theme_toggle_bg_lexus</item>
+        <item name="brandToggleText">@color/theme_toggle_text_lexus</item>
+        <item name="brandNavIndicatorStyle">@style/Widget.Lexus.BottomNav.ActiveIndicator</item>
+        <item name="brandFontBold">@font/nobel_bold</item>
+        <item name="brandFontLight">@font/nobel_light</item>
+        <item name="brandFontPill">@font/nobel_book</item>
+    </style>
+
+    <style name="Theme.Unified.Toyota" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/toyota_accent</item>
+        <item name="colorOnPrimary">@color/toyota_on_primary_btn</item>
+        <item name="colorPrimaryContainer">@color/toyota_accent_subtle</item>
+        <item name="colorOnPrimaryContainer">@color/toyota_accent_bright</item>
+        <item name="colorControlActivated">@color/toyota_accent</item>
+        <item name="colorSecondary">@color/accent_blue</item>
+        <item name="colorSecondaryContainer">@color/toyota_nav_indicator</item>
+        <item name="colorOnSecondaryContainer">@color/toyota_accent_bright</item>
+        <item name="colorSurface">@color/toyota_card_bg</item>
+        <item name="colorSurfaceContainer">@color/toyota_nav_bg</item>
+        <item name="colorOnSurface">@color/toyota_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/toyota_text_secondary</item>
+        <item name="colorOutline">@color/toyota_card_stroke</item>
+        <item name="android:fontFamily">@font/univers</item>
+        <item name="fontFamily">@font/univers</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/toyota_surface_bg</item>
+
+        <item name="brandSurfaceBg">@color/toyota_surface_bg</item>
+        <item name="brandCardBg">@color/toyota_card_bg</item>
+        <item name="brandCardBgElevated">@color/toyota_card_bg_elevated</item>
+        <item name="brandCardStroke">@color/toyota_card_stroke</item>
+        <item name="brandDivider">@color/toyota_divider_hairline</item>
+        <item name="brandNavBg">@color/toyota_nav_bg</item>
+        <item name="brandNavIndicator">@color/toyota_nav_indicator</item>
+        <item name="brandTextPrimary">@color/toyota_text_primary</item>
+        <item name="brandTextSecondary">@color/toyota_text_secondary</item>
+        <item name="brandAccent">@color/toyota_accent</item>
+        <item name="brandAccentBright">@color/toyota_accent_bright</item>
+        <item name="brandSectionLabel">@color/toyota_section_label</item>
+        <item name="brandAccentSubtle">@color/toyota_accent_subtle</item>
+        <item name="brandOnPrimaryBtn">@color/toyota_on_primary_btn</item>
+        <item name="brandSliderTrackInactive">@color/toyota_slider_track_inactive</item>
+        <item name="brandBadgeText">@color/toyota_badge_text</item>
+        <item name="brandWordmarkColor">@color/toyota_text_primary</item>
+        <item name="brandUpdateStatusColor">@color/accent_blue</item>
+        <item name="brandHeaderBg">@drawable/bg_toyota_header</item>
+        <item name="brandBadgeBg">@drawable/bg_toyota_badge</item>
+        <item name="brandPanelBg">@drawable/bg_toyota_temp_panel</item>
+        <item name="brandLogo">@drawable/logo_toyota_brand</item>
+        <item name="brandThemeToggleIcon">@drawable/ic_theme_toggle_toyota</item>
+        <item name="brandNavItemColor">@color/nav_item_color_toyota</item>
+        <item name="brandToggleBg">@color/theme_toggle_bg_toyota</item>
+        <item name="brandToggleText">@color/theme_toggle_text_toyota</item>
+        <item name="brandNavIndicatorStyle">@style/Widget.Toyota.BottomNav.ActiveIndicator</item>
+        <item name="brandFontBold">@font/univers_bold</item>
+        <item name="brandFontLight">@font/univers_light</item>
+        <item name="brandFontPill">@font/univers_condensed</item>
+    </style>
+
+    <style name="Widget.Lexus.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/lexus_nav_indicator</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">30dp</item>
+    </style>
+
+    <style name="Widget.Toyota.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/toyota_nav_indicator</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">30dp</item>
+    </style>
+</resources>
