@@ -40,11 +40,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_bold"
                 android:maxLines="1"
                 android:text="MyToyota"
                 android:textColor="#FFF8FAFC"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvStatus"
@@ -53,10 +53,11 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_condensed"
                 android:maxLines="1"
                 android:text="@string/widget_tap_to_sign_in"
                 android:textColor="#FF94A3B8"
-                android:textSize="11sp" />
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <ImageView
@@ -100,11 +101,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_bold"
                 android:maxLines="1"
                 android:text="Climate 21°"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -132,11 +133,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_bold"
                 android:maxLines="1"
                 android:text="@string/btn_hazards"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -173,11 +174,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_bold"
                 android:maxLines="1"
                 android:text="@string/btn_lock"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -205,11 +206,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:ellipsize="end"
+                android:fontFamily="@font/univers_bold"
                 android:maxLines="1"
                 android:text="@string/btn_unlock"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 
