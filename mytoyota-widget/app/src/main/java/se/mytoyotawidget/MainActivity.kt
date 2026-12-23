@@ -425,9 +425,13 @@ class MainActivity : AppCompatActivity() {
 
         val active = discoveredVehicles.firstOrNull { it.vin == vin }
         if (active != null) {
+            if (discoveredVehicles.size > 1) {
+                populateVehicleSpinner(discoveredVehicles, discoveredVehicles.indexOf(active).coerceAtLeast(0))
+            }
             updateVehicleDetails(active)
         } else {
-            binding.tvVehicleSummary.text = "${prefs.effectiveVehicleName} • VIN …${vin.takeLast(6)}"
+            binding.tvVehicleTitle.text = prefs.effectiveVehicleName
+            binding.tvVehicleSummary.text = "VIN …${vin.takeLast(6)}"
             updateHeaderPill()
         }
 
@@ -465,11 +469,34 @@ class MainActivity : AppCompatActivity() {
         updateSignedInUi(prefs.isSignedIn())
         if (prefs.selectedVin.isNotBlank()) {
             binding.etCustomVehicleName.setText(prefs.getCustomVehicleName())
-            binding.tvVehicleSummary.text =
-                "${prefs.effectiveVehicleName} • VIN …${prefs.selectedVin.takeLast(6)}"
+            binding.tvVehicleTitle.text = prefs.effectiveVehicleName
+            binding.tvVehicleSummary.text = "VIN …${prefs.selectedVin.takeLast(6)}"
         }
         refreshUpdateCard()
         refreshLogView()
+    }
+
+    private fun populateVehicleSpinner(vehicles: List<VehicleSummary>, selectedIndex: Int) {
+        val labels = vehicles.map { v ->
+            val custom = prefs.getCustomVehicleName(v.vin)
+            val title = custom.ifBlank { v.displayName }
+            val year = v.modelYear?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+            val reg = v.registrationNumber?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+            buildList {
+                add(title)
+                if (year != null && !title.contains(year)) add(year)
+                if (reg != null) add(reg)
+            }.joinToString(" • ")
+        }
+        val adapter = ArrayAdapter(
+            this,
+            R.layout.item_spinner_selected,
+            labels,
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        binding.spinnerVehicles.adapter = adapter
+        binding.spinnerVehicles.setSelection(selectedIndex.coerceIn(0, (vehicles.size - 1).coerceAtLeast(0)))
     }
 
     private fun loadVehicles(silent: Boolean, switchToVehicleTab: Boolean = false) {
@@ -481,25 +508,21 @@ class MainActivity : AppCompatActivity() {
                 val vehicles = api.getVehicles()
                 discoveredVehicles = vehicles
                 if (vehicles.isEmpty()) {
+                    binding.spinnerVehicles.visibility = View.GONE
+                    binding.tvVehicleTitle.visibility = View.VISIBLE
                     setBusy(false, getString(R.string.status_no_vehicles))
                     updateSignedInUi(true)
                     return@launch
                 }
 
-                val labels = vehicles.map { v ->
-                    val year = v.modelYear?.let { " ($it)" } ?: ""
-                    val reg = v.registrationNumber?.let { " • $it" } ?: ""
-                    "${v.displayName}$year$reg"
-                }
-                val adapter = ArrayAdapter(
-                    this@MainActivity,
-                    android.R.layout.simple_spinner_dropdown_item,
-                    labels,
-                )
-                binding.spinnerVehicles.adapter = adapter
-
                 val savedIndex = vehicles.indexOfFirst { it.vin == prefs.selectedVin }.coerceAtLeast(0)
-                binding.spinnerVehicles.setSelection(savedIndex)
+                val multiCar = vehicles.size > 1
+                binding.spinnerVehicles.visibility = if (multiCar) View.VISIBLE else View.GONE
+                binding.tvVehicleTitle.visibility = if (multiCar) View.GONE else View.VISIBLE
+                if (multiCar) {
+                    populateVehicleSpinner(vehicles, savedIndex)
+                }
+
                 val active = vehicles[savedIndex]
                 prefs.saveSelectedVehicle(active)
                 binding.etCustomVehicleName.setText(prefs.getCustomVehicleName(active.vin))
@@ -524,6 +547,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateVehicleDetails(vehicle: VehicleSummary) {
+        binding.tvVehicleTitle.text = prefs.effectiveVehicleName
+
         val caps = vehicle.capabilities
         val supported = buildList {
             if (caps.climate) add("Climate")
@@ -538,8 +563,13 @@ class MainActivity : AppCompatActivity() {
         } else {
             supported.joinToString(" • ")
         }
-        binding.tvVehicleSummary.text =
-            "${prefs.effectiveVehicleName} • VIN …${vehicle.vin.takeLast(6)}\n$capText"
+        val meta = buildList {
+            vehicle.modelYear?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }?.let { add(it) }
+            vehicle.registrationNumber?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }?.let { add(it) }
+            add("VIN …${vehicle.vin.takeLast(6)}")
+        }.joinToString(" • ")
+
+        binding.tvVehicleSummary.text = "$meta\n$capText"
         updateHeaderPill()
     }
 

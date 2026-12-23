@@ -3,6 +3,9 @@
     <style name="Theme.LexusLinkWidget" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/lexus_gold</item>
         <item name="colorOnPrimary">@color/on_primary_btn</item>
+        <item name="colorPrimaryContainer">@color/lexus_gold_subtle</item>
+        <item name="colorOnPrimaryContainer">@color/lexus_gold_bright</item>
+        <item name="colorControlActivated">@color/lexus_gold</item>
         <item name="colorSecondary">@color/accent_blue</item>
         <item name="colorSecondaryContainer">@color/nav_indicator</item>
         <item name="colorOnSecondaryContainer">@color/lexus_gold_bright</item>

@@ -81,6 +81,49 @@ class ToyotaApiClientTest {
             "Toyota (000001)",
             ToyotaApiClient.resolveDisplayName(vin = vin, nickName = vin),
         )
+        assertEquals(
+            "Toyota (000001)",
+            ToyotaApiClient.resolveDisplayName(vin = vin, nickName = "null", modelName = "null"),
+        )
+    }
+
+    @Test
+    fun getVehicles_treatsJsonNullRegistrationAndYearAsNull() = runTest {
+        val uuid = "11111111-2222-3333-4444-555555555555"
+        val store = InMemoryTokenStore().apply {
+            saveTokenBundle(
+                TokenBundle(
+                    accessToken = "acc-1",
+                    refreshToken = "ref-1",
+                    uuid = uuid,
+                    expiresAtEpochMs = System.currentTimeMillis() + 3_600_000L,
+                ),
+            )
+        }
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "payload": [
+                    {
+                      "vin": "SB100000000000002",
+                      "nickName": null,
+                      "modelName": "RAV4 Hybrid",
+                      "modelYear": "2024",
+                      "registrationNumber": null
+                    }
+                  ]
+                }
+                """.trimIndent(),
+            ),
+        )
+        val baseUrl = server.url("/").toString().trimEnd('/')
+        val client = ToyotaApiClient(store, apiBaseUrl = baseUrl, authBaseUrl = baseUrl)
+        val vehicles = client.getVehicles()
+        assertEquals(1, vehicles.size)
+        assertEquals("RAV4 Hybrid", vehicles[0].displayName)
+        assertEquals("2024", vehicles[0].modelYear)
+        assertEquals(null, vehicles[0].registrationNumber)
     }
 
     @Test

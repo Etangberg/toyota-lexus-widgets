@@ -129,8 +129,18 @@ class LexusApiClient(
             )
             return candidates
                 .mapNotNull { it?.trim() }
-                .firstOrNull { it.isNotBlank() && !it.equals(vin, ignoreCase = true) }
+                .firstOrNull {
+                    it.isNotBlank() &&
+                        !it.equals("null", ignoreCase = true) &&
+                        !it.equals(vin, ignoreCase = true)
+                }
                 ?: "Lexus (${vin.takeLast(6)})"
+        }
+
+        internal fun JSONObject.optCleanString(key: String): String? {
+            if (!has(key) || isNull(key)) return null
+            val raw = optString(key, "").trim()
+            return raw.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
         }
 
         internal fun buildRemoteCommandPayload(
@@ -188,19 +198,18 @@ class LexusApiClient(
 
         for (i in 0 until payload.length()) {
             val v = payload.optJSONObject(i) ?: continue
-            val vin = v.optString("vin", "")
-            if (vin.isBlank()) continue
+            val vin = v.optCleanString("vin") ?: continue
 
             val displayName = resolveDisplayName(
                 vin = vin,
-                nickName = v.optString("nickName", ""),
-                modelName = v.optString("modelName", ""),
-                displayModelDescription = v.optString("displayModelDescription", ""),
-                carlineName = v.optString("carlineName", ""),
-                modelDescription = v.optString("modelDescription", ""),
+                nickName = v.optCleanString("nickName"),
+                modelName = v.optCleanString("modelName"),
+                displayModelDescription = v.optCleanString("displayModelDescription"),
+                carlineName = v.optCleanString("carlineName"),
+                modelDescription = v.optCleanString("modelDescription"),
             )
-            val modelYear = v.optString("modelYear", "").takeIf { it.isNotBlank() }
-            val regNo = v.optString("registrationNumber", "").takeIf { it.isNotBlank() }
+            val modelYear = v.optCleanString("modelYear")
+            val regNo = v.optCleanString("registrationNumber")
 
             val ext = v.optJSONObject("extendedCapabilities")
             val remote = v.optJSONObject("remoteServiceCapabilities")
