@@ -34,12 +34,14 @@ Du behöver bara låna en dator (Windows, Mac eller Linux) **en enda gång** i ~
 5. Öppna **SideStore** igen → logga in med **samma** Apple-ID → gå till **My Apps** → tryck på **`7 DAYS`** bredvid *SideStore* för att slutföra första signeringen *(tryck Yes / Refresh Now om den frågar om certifikat)*.
 6. **Dra ur USB-kabeln — du behöver inte datorn längre!**
 
-### 4. Hämta & installera Toyota & Lexus Widget från GitHub
-1. Öppna **Safari** på iPhone och gå till:
-   `https://github.com/Etangberg/toyota-lexus-widgets/releases/latest`
-   *(Inget GitHub-konto krävs!)* → tryck på **`ToyotaLexusWidget-1.0.0.ipa`** för att spara filen i *Filer*.
-2. Kontrollera att **`SideStore`**-tunneln i **WireGuard** är påslagen och att du är på Wi-Fi.
-3. Öppna **SideStore → My Apps → `+`** (uppe till vänster) → välj den nedladdade `.ipa`-filen.
+### 4. Lägg till appkällan (Source) & installera Toyota & Lexus Widget (1-klicks-uppdatering!)
+1. Kontrollera att **`SideStore`**-tunneln i **WireGuard** är påslagen och att du är på Wi-Fi.
+2. Öppna **SideStore** → gå till fliken **Sources** → tryck **`+`** (uppe till höger) och klistra in denna adress:
+   ```text
+   https://raw.githubusercontent.com/Etangberg/toyota-lexus-widgets/main/source.json
+   ```
+3. Öppna källan **Toyota & Lexus Widgets** → tryck **FREE / Install** på **Toyota & Lexus**.
+   *(Alternativt kan du fortfarande ladda ner `.ipa`-filen manuellt från `https://github.com/Etangberg/toyota-lexus-widgets/releases/latest` och välja `+` under My Apps.)*
 4. **MYCKET VIKTIGT när frågan om App Extensions dyker upp:**
    - Välj **"Keep App Extensions (Register App ID for Each Extension)"**!
    - Då aktiveras App Groups automatiskt så att hemskärmswidgetarna delar inloggning med appen.
@@ -62,7 +64,9 @@ Om du har en PC eller Mac hemma som ändå brukar vara igång ibland på samma W
 1. Installera **AltServer** från [altstore.io](https://altstore.io) på din Windows-PC *(+ iTunes & iCloud från apple.com)* eller Mac.
 2. Koppla in iPhone med USB-kabel en gång → aktivera **Wi-Fi-synk** i iTunes/Finder → klicka **Install AltStore** i AltServer.
 3. På iPhone: **Lita på** profilen + slå på **Utvecklarläge (Developer Mode)** → dra ur kabeln.
-4. Ladda ner **`ToyotaLexusWidget-1.0.0.ipa`** från `https://github.com/Etangberg/toyota-lexus-widgets/releases/latest` → öppna **AltStore → My Apps → `+`** → välj `.ipa`-filen → välj **Keep App Extensions**!
+4. Öppna **AltStore → Sources → `+`** och klistra in:
+   `https://raw.githubusercontent.com/Etangberg/toyota-lexus-widgets/main/source.json`
+   → installera **Toyota & Lexus** och välj **Keep App Extensions**!
 5. AltStore förnyar sedan automatiskt appen i bakgrunden så fort din iPhone och datorn är på samma hemma-Wi-Fi.
 
 ---
@@ -78,6 +82,6 @@ Om du har en PC eller Mac hemma som ändå brukar vara igång ibland på samma W
 
 ---
 
-## Uppdateringar i framtiden
-- **Om Toyota/Lexus ändrar EU API-versionen:** Öppna appen → **Konto → Kolla EU API-version** → tryck **Använd API-header** (1 klick, ingen ominstallation!).
-- **När en ny `.ipa` släpps på GitHub:** Hämta nya `.ipa` från `releases/latest` och välj **`+`** i SideStore/AltStore — inloggning och inställningar sparas automatiskt.
+## Uppdateringar i framtiden (ingen dator behövs!)
+- **Om Toyota/Lexus ändrar EU API-versionen:** Öppna vår app → **Konto → Kolla EU API-version** → tryck **Använd API-header** (1 klick, ingen ominstallation!).
+- **När en ny appversion släpps:** Öppna bara **SideStore** (eller **AltStore**) → tryck på **Update** direkt vid **Toyota & Lexus**! All inloggning, bilnamn och widgetar sparas automatiskt.

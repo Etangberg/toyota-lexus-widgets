@@ -21,7 +21,11 @@ Unified **Android** and **iOS (SideStore)** companion apps (EU / Sweden region) 
 - Built-in update checker against **GitHub Releases** (Android 1-tap download & update) + upstream `pytoyoda` EU API watcher (with safe `CLIENT_VERSION` header override in both Android & iOS apps).
 
 ## Downloads
-- Grab the latest builds from [GitHub Releases](https://github.com/Etangberg/toyota-lexus-widgets/releases/latest) — or tap **Check for Updates** inside the Android app.
+- **iOS (SideStore / AltStore — 1-click install & updates):** Add this Source URL under **Sources → `+`**:
+  ```text
+  https://raw.githubusercontent.com/Etangberg/toyota-lexus-widgets/main/source.json
+  ```
+- **Direct files:** Grab the latest `.ipa` / `.apk` from [GitHub Releases](https://github.com/Etangberg/toyota-lexus-widgets/releases/latest) — or tap **Check for Updates** inside the Android app.
 
 ## Security & Assets
 - Credentials and OAuth tokens are stored locally on-device (`EncryptedSharedPreferences` on Android; AES-256-GCM encrypted App Group vault on iOS).

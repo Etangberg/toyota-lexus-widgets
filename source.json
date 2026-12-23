@@ -1,0 +1,53 @@
+{
+  "name": "Toyota & Lexus Widgets",
+  "identifier": "se.toyotalexuswidget.source",
+  "subtitle": "Hemskärmswidgetar för Toyota & Lexus (Europa)",
+  "description": "Enhetlig iOS 17+ följeslagarapp för MyToyota och Lexus Link+ Europa. Känner automatiskt av bilmärke, anpassar tema och ger 3 interaktiva hemskärmswidgetar för Klimat, Varningsblinkers, Lås och Lås upp.",
+  "iconURL": "https://raw.githubusercontent.com/Etangberg/toyota-lexus-widgets/main/docs/source-icon.png",
+  "website": "https://github.com/Etangberg/toyota-lexus-widgets",
+  "tintColor": "#C8A97E",
+  "nsfw": false,
+  "featuredApps": [
+    "se.toyotalexuswidget.ios"
+  ],
+  "apps": [
+    {
+      "name": "Toyota & Lexus",
+      "bundleIdentifier": "se.toyotalexuswidget.ios",
+      "developerName": "Etangberg",
+      "subtitle": "Klimat, Hazard, Lås & Lås upp direkt på hemskärmen",
+      "localizedDescription": "Styr din Toyota eller Lexus (Europa / Sverige) direkt från iPhones hemskärm.\n\nFunktioner:\n• Automatiskt märkestema — byter stil, färger och appikon mellan Lexus och Toyota efter din bil.\n• 3 interaktiva iOS 17+ hemskärmswidgetar: Small (Klimat), Medium (Klimat & Hazard) och Medium 4× (Klimat, Hazard, Lås, Lås upp + Uppdatera).\n• Klimatinställningar (temperatur, fram-/bakrutedefrost, rattvärme samt stolsvärme/ventilation på bilar med stöd).\n• Fungerar med Siri & Apple Genvägar.\n• Inbyggd koll mot pytoyoda EU API-version.\n\nObs: Välj \"Keep App Extensions\" när SideStore/AltStore frågar vid installation så att hemskärmswidgetarna fungerar!",
+      "iconURL": "https://raw.githubusercontent.com/Etangberg/toyota-lexus-widgets/main/docs/source-icon.png",
+      "tintColor": "#C8A97E",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-23T12:00:00Z",
+          "localizedDescription": "Första enhetliga iOS 17+ releasen för både Lexus och Toyota (Europa / Sverige): automatiskt märkestema, ljust & mörkt läge, 3 interaktiva hemskärmswidgetar och Siri-genvägar.",
+          "downloadURL": "https://github.com/Etangberg/toyota-lexus-widgets/releases/download/v1.0.0/ToyotaLexusWidget-1.0.0.ipa",
+          "size": 655158,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "Toyota & Lexus Widget v1.0.0",
+      "identifier": "release-1.0.0",
+      "caption": "Enhetlig app för Lexus & Toyota med 3 interaktiva iOS 17+ widgetar.",
+      "date": "2026-12-23T12:00:00Z",
+      "tintColor": "#C8A97E",
+      "appID": "se.toyotalexuswidget.ios",
+      "notify": false
+    }
+  ]
+}

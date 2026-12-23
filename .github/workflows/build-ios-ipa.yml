@@ -28,6 +28,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install xcodegen
 
       - name: Ensure fallback brand assets exist for public repo builds
@@ -76,19 +78,59 @@ jobs:
           path: toyota-lexus-widget-ios/build/ToyotaLexusWidget-*.ipa
           if-no-files-found: error
 
-      - name: Publish IPA to GitHub Release (latest)
+      - name: Publish IPA to GitHub Release & sync SideStore source.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           IPA_FILE=$(ls build/ToyotaLexusWidget-*.ipa | head -n 1)
-          TAG_NAME="v1.0.0"
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && -n "${GITHUB_REF_NAME:-}" ]]; then
-            TAG_NAME="${GITHUB_REF_NAME}"
-          fi
+          APP_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" App/Info.plist)
+          BUILD_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" App/Info.plist)
+          TAG_NAME="v${APP_VER}"
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" "$IPA_FILE" --clobber
           else
             gh release create "$TAG_NAME" "$IPA_FILE" \
               --title "Toyota & Lexus Widget ${TAG_NAME}" \
-              --notes "Unified Toyota & Lexus EU Widget app for iOS (SideStore-ready with ALTAppGroups & interactive iOS 17+ WidgetKit widgets). See toyota-lexus-widget-ios/INSTALL-SIDESTORE.md for installation instructions."
+              --notes "Unified Toyota & Lexus EU Widget app for iOS (SideStore/AltStore-ready with ALTAppGroups & interactive iOS 17+ WidgetKit widgets). Add source.json in SideStore/AltStore for 1-click updates."
+          fi
+
+          # Update root source.json with exact IPA size, version, buildVersion & downloadURL
+          python3 - "$IPA_FILE" "$APP_VER" "$BUILD_VER" "$TAG_NAME" <<'PY'
+          import json, os, sys, datetime
+          from pathlib import Path
+
+          ipa_path, app_ver, build_ver, tag_name = sys.argv[1:5]
+          ipa_name = os.path.basename(ipa_path)
+          ipa_size = os.path.getsize(ipa_path)
+          download_url = f"https://github.com/Etangberg/toyota-lexus-widgets/releases/download/{tag_name}/{ipa_name}"
+          now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          src_path = Path("../source.json")
+          if not src_path.exists():
+              raise SystemExit(0)
+          data = json.loads(src_path.read_text(encoding="utf-8"))
+          app = data["apps"][0]
+          versions = app.get("versions", [])
+          new_entry = {
+              "version": app_ver,
+              "buildVersion": build_ver,
+              "date": now_iso,
+              "localizedDescription": f"Toyota & Lexus Widget v{app_ver} (build {build_ver}) för iOS 17+.",
+              "downloadURL": download_url,
+              "size": ipa_size,
+              "minOSVersion": "17.0",
+          }
+          versions = [v for v in versions if not (v.get("version") == app_ver and v.get("buildVersion") == build_ver)]
+          versions.insert(0, new_entry)
+          app["versions"] = versions
+          src_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          PY
+
+          cd ..
+          if ! git diff --quiet source.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add source.json
+            git commit -m "Update SideStore source.json for ${TAG_NAME} [skip ci]"
+            git push origin HEAD:main
           fi
