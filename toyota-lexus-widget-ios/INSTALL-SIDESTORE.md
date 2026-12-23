@@ -6,9 +6,20 @@ Den här guiden visar hur vem som helst installerar **Toyota & Lexus Widget** p�
 
 ## Del 1 — Förberedelser (en enda gång med dator)
 
-### 1. På din iPhone
-1. Öppna **App Store** och installera gratisappen **LocalDevVPN**.
-   *(Skickar ingen trafik ut på nätet — det är bara en lokal loopback-tunnel som SideStore använder för att signera appar direkt på mobilen.)*
+### 1. På din iPhone — Installera lokal VPN (krävs för SideStore)
+*(Apple tog bort LocalDevVPN från App Store i december 2026, men i Sverige/EU finns den fortsatt gratis och Apple-notariserad via **AltStore PAL**!)*
+
+- **Alternativ A — Enklast i Sverige / EU (Rekommenderas): LocalDevVPN via AltStore PAL**
+  1. Öppna **Safari** på iPhone → gå till [altstore.io](https://altstore.io) och installera gratisappen **AltStore PAL** *(officiell EU-appbutik under DMA — ingen dator behövs och tar ingen av dina 3 SideStore-platser)*.
+  2. Öppna sedan den officiella länken i Safari på iPhone:
+     `https://api.altstore.io/source/adp.se2crid.me?app=com.jkcoxson.LocalDevVPN`
+  3. Öppna i **AltStore PAL** och installera **LocalDevVPN**.
+  *(Den skickar ingen trafik ut på internet — bara en lokal loopback-tunnel på mobilen som SideStore använder för att signera appar utan dator.)*
+
+- **Alternativ B — Via vanliga App Store (utan AltStore PAL): WireGuard**
+  1. Installera gratisappen **WireGuard** från App Store.
+  2. Hämta konfigfilen `SideStore.conf` från `https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf` → öppna **WireGuard** → `+` → *Create from file or archive* → välj `SideStore.conf`.
+  3. *(I steg 2 nedan, välj **SideStore Nightly / 0.7+** i iloader och slå på **EM Proxy WireGuard server** under SideStore → Settings → User Customizations.)*
 
 ### 2. På din dator (Windows / Mac / Linux)
 1. **Endast Windows:** Installera **iTunes** från [apple.com/itunes](https://www.apple.com/itunes/) *(välj vanliga 64-bitars Windows-versionen från Apple — inte Microsoft Store-versionen)*.
