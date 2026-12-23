@@ -1,66 +1,79 @@
-# Toyota & Lexus Widget för iPhone (iOS 17+ / SideStore)
+# Installera Toyota & Lexus Widget på iPhone (från scratch via GitHub)
 
-En enda enhetlig iOS-app för både **Lexus** och **Toyota** (Europa / Sverige).
-Vid inloggning känner appen automatiskt av ditt bilmärke och anpassar hela appen, **hemskärmswidgetarna** och även **appikonen på hemskärmen**:
-- **Lexus:** Nobel-typsnitt, Obsidian Dark + Champagne Gold / Sonic Silver Light + Lexus-logotyp & Lexus-appikon + stolsvärme/ventilation.
-- **Toyota:** Univers LT Pro-typsnitt, Carbon Dark + Toyota Red / Architectural Silver Light + Toyota-logotyp & Toyota-appikon.
-- **3 interaktiva hemskärmswidgetar (iOS 17+):** Small (Klimat), Medium (Klimat & Hazard) och Medium 4× (Klimat, Hazard, Lås, Lås upp + Väck/Uppdatera) — plus **Siri & Apple Genvägar**.
+Den här guiden visar hur vem som helst installerar **Toyota & Lexus Widget** på iPhone (iOS 17+) helt gratis (0 kr/år, inget Apple Developer-konto krävs) med hjälp av **SideStore** och **GitHub**. Du behöver bara låna en dator (Windows, Mac eller Linux) **en enda gång** i ca 10 minuter — därefter sköter iPhone allt helt själv på Wi-Fi.
 
 ---
 
-## Steg 1: Skapa `.ipa`-filen (helt gratis, ingen Mac krävs)
+## Del 1 — Förberedelser (en enda gång med dator)
 
-Eftersom Apple bara tillåter att iOS-appar kompileras på macOS finns två enkla sätt att bygga `ToyotaLexusWidget-1.0.0.ipa`:
+### 1. På din iPhone
+1. Öppna **App Store** och installera gratisappen **LocalDevVPN**.
+   *(Skickar ingen trafik ut på nätet — det är bara en lokal loopback-tunnel som SideStore använder för att signera appar direkt på mobilen.)*
 
-### Alternativ A — Via GitHub Actions (Gratis, ingen Mac behövs)
-1. Pusha repot (eller ladda upp filerna från `ToyotaLexusWidget-iOS-1.0.0.zip` i en privat GitHub-repo om du vill ha med Nobel/Univers-fonterna och loggorna).
-2. Gå till fliken **Actions** på GitHub → välj **Build iOS IPA (SideStore)** → klicka **Run workflow**.
-3. Efter ~2 minuter laddar du ner **`ToyotaLexusWidget-iOS-IPA`** under *Artifacts* och packar upp `.ipa`-filen.
+### 2. På din dator (Windows / Mac / Linux)
+1. **Endast Windows:** Installera **iTunes** från [apple.com/itunes](https://www.apple.com/itunes/) *(välj vanliga 64-bitars Windows-versionen från Apple — inte Microsoft Store-versionen)*.
+2. Ladda ner och installera **iloader** via den officiella guiden på [docs.sidestore.io/docs/installation/install](https://docs.sidestore.io/docs/installation/install) *(finns för Windows, Mac och Linux)*.
+3. Koppla in din iPhone till datorn med USB-kabel (tryck **Lita på** på mobilen och ange din kod).
+4. Öppna **iloader** på datorn:
+   - Logga in med ditt vanliga gratis Apple-ID *(skiftlägeskänsligt!)*.
+   - Välj din iPhone i listan.
+   - Klicka **Install SideStore (Stable)** och vänta tills det står klart. *(iloader sköter både installationen och pairing-filen automatiskt!)*
 
-### Alternativ B — På en Mac (med Xcode)
-1. Packa upp `ToyotaLexusWidget-iOS-1.0.0.zip` (alla typsnitt och loggor ingår redan!).
-2. Öppna Terminal i mappen och kör:
-   ```bash
-   brew install xcodegen
-   ./build-ipa.sh
-   ```
-3. Färdig `.ipa` skapas som `build/ToyotaLexusWidget-1.0.0.ipa` (eller öppna `ToyotaLexusWidget.xcodeproj` direkt i Xcode och klicka **Run** till din iPhone).
+### 3. Aktivera SideStore på din iPhone
+1. Öppna **Inställningar → Allmänt → VPN och enhetshantering** → tryck på ditt Apple-ID under *Utvecklarapp* → tryck **Lita på**.
+2. Gå till **Inställningar → Integritet och säkerhet** → skrolla längst ner → slå på **Utvecklarläge (Developer Mode)** → bekräfta så att mobilen startar om.
+3. Öppna **LocalDevVPN** → tryck **Connect** (godkänn VPN-profilen).
+4. Öppna **SideStore** → logga in med **samma** Apple-ID.
+5. Gå till fliken **My Apps** i SideStore → tryck på knappen **`7 DAYS`** bredvid *SideStore* för att göra första signeringen *(tryck Yes / Refresh Now om den frågar om certifikat)*.
+6. **Nu kan du dra ur USB-kabeln — du behöver inte datorn längre!**
 
 ---
 
-## Steg 2: Installera på iPhone med SideStore (0 kr/år, gratis Apple-ID)
+## Del 2 — Hämta & installera Toyota & Lexus Widget från GitHub
 
-Du behöver bara en dator (Windows eller Mac) **en enda gång** för att lägga in SideStore:
-
-1. Följ den officiella guiden på **sidestore.io** för att installera **SideStore** via AltServer (tar ~5 min).
-2. Ladda ner den kostnadsfria VPN-appen som SideStore använder lokalt på mobilen (t.ex. **StosVPN** eller **LocalDevVPN** i App Store — skickar ingen trafik externt, bara loopback på din iPhone).
-3. Skicka `ToyotaLexusWidget-1.0.0.ipa` till din iPhone (via Google Drive-appen → *Öppna i* → **SideStore**, eller spara i *Filer* och välj `+` inne i SideStore).
-4. **VIKTIGT när SideStore frågar om App Extensions:**
+1. Öppna **Safari** på din iPhone och gå till projektets GitHub-sida:
+   - **Enklast (GitHub Releases — inget GitHub-konto krävs):**
+     `https://github.com/Etangberg/toyota-lexus-widgets/releases/latest`
+     → tryck på **`ToyotaLexusWidget-X.Y.Z.ipa`** för att ladda ner filen till *Filer*.
+   - **Alternativt (GitHub Actions — kräver gratis GitHub-konto):**
+     Gå till fliken **Actions → Build iOS IPA (SideStore)** → öppna senaste gröna körningen → ladda ner **`ToyotaLexusWidget-iOS-IPA`** och packa upp `.zip`-filen i *Filer* så att `.ipa`-filen syns.
+2. Kontrollera att **LocalDevVPN** är påslagen (**Connected**).
+3. Öppna **SideStore → My Apps → tryck `+`** uppe till vänster → välj den nedladdade `.ipa`-filen.
+4. **MYCKET VIKTIGT när frågan om App Extensions dyker upp:**
    - Välj **"Keep App Extensions (Register App ID for Each Extension)"**!
-   - Då registreras App Group (`ALTAppGroups`) automatiskt mot ditt gratis Apple-ID så att **hemskärmswidgetarna** kan dela inloggning och styra bilen.
-   - Du använder exakt **3 av 3** tillåtna appar på ett gratis Apple-ID:
-     1. SideStore
-     2. Toyota & Lexus Widget (huvudappen)
-     3. Widget Extension (hemskärmswidgetarna)
+   - Då aktiveras App Groups automatiskt så att hemskärmswidgetarna delar inloggning med appen.
+   - *(Gratis Apple-ID tillåter 3 appar samtidigt, vilket passar exakt: 1. SideStore, 2. Toyota & Lexus-appen, 3. Widget Extension.)*
 
 ---
 
-## Steg 3: Helt automatisk 7-dagars förnyelse (ingen manuell signering)
+## Del 3 — Logga in & lägg till widgetar på hemskärmen
 
-Gratis Apple-ID-signering gäller i 7 dagar åt gången, men din iPhone förnyar den helt själv i bakgrunden:
-
-1. Öppna Apples inbyggda app **Genvägar (Shortcuts)** → fliken **Automatisering** → tryck `+`.
-2. Välj **Tid på dagen**, t.ex. **04:00 varje dag** (välj *Kör omedelbart* och stäng av *Meddela vid körning*).
-3. Lägg till dessa åtgärder:
-   - **Anslut StosVPN / LocalDevVPN** (lokal loopback-VPN för SideStore)
-   - **SideStore → Refresh All Apps**
-   - *(Valfritt)* **Koppla från VPN**
-4. Klart! Så länge mobilen är på Wi-Fi minst en gång i veckan kl 04:00 förnyas både appen och widgetarna helt automatiskt utan att du någonsin behöver koppla in en dator.
+1. Öppna **Toyota & Lexus**-appen → gå till fliken **Konto** → logga in med ditt **MyToyota** eller **Lexus Link+ Europa**-konto.
+2. Appen känner automatiskt av om din bil är en **Lexus** eller **Toyota** och byter tema, färger, typsnitt, logotyp och hemskärmsikon.
+3. Gå till fliken **Klimat** för att ställa in önskad temperatur, defrost, rattvärme m.m.
+4. På iPhones hemskärm: håll inne på en tom yta → tryck **`+`** uppe till vänster → sök **Toyota & Lexus** → lägg till:
+   - **Small:** Bilklimat (1-tryck + namn & status)
+   - **Medium:** Klimat & Hazard (2 knappar)
+   - **Medium 4×:** Klimat, Hazard, Lås, Lås upp + Uppdatera
 
 ---
 
-## Steg 4: Lägg till widgetar på hemskärmen
+## Del 4 — Automatisk 7-dagars förnyelse (noll manuellt underhåll)
 
-1. Öppna **Toyota & Lexus**-appen → logga in under fliken **Konto** med ditt MyToyota- eller Lexus Link+ Europa-konto.
-2. Appen känner av din bil, laddar rätt **Lexus**- eller **Toyota**-design och byter hemskärmsikon automatiskt.
-3. Gå till iPhones hemskärm → håll inne på en tom yta → tryck **`+`** uppe till vänster → sök **Toyota & Lexus** → välj **Small (Klimat)**, **Medium (Klimat & Hazard)** eller **Medium 4× (Alla kontroller)**.
+Med gratis Apple-ID måste apparna signeras om var 7:e dag, men din iPhone kan sköta det helt själv medan du sover:
+
+1. Öppna Apples inbyggda app **Genvägar (Shortcuts)** → fliken **Automatisering** → tryck **`+`**.
+2. Välj **Tid på dagen** → t.ex. **04:00**, **Varje dag**, välj **Kör omedelbart** och stäng av *Meddela vid körning*.
+3. Lägg till följande åtgärder i ordning:
+   1. **LocalDevVPN → Connect** *(eller Ställ in VPN → Anslut LocalDevVPN)*
+   2. **Vänta → 3 sekunder**
+   3. **SideStore → Refresh All Apps**
+   4. *(Valfritt)* **LocalDevVPN → Disconnect**
+4. Klart! Så länge mobilen är på Wi-Fi minst en gång i veckan kl 04:00 förnyas allt helt automatiskt i bakgrunden.
+
+---
+
+## Hur funkar uppdateringar i framtiden?
+
+- **Om Toyota/Lexus ändrar sin EU API-version:** Öppna appen → **Konto → Kolla EU API-version** → tryck **Använd API-header** (1 klick, ingen ominstallation krävs!).
+- **När en ny version (`.ipa`) släpps på GitHub:** Ladda ner den nya `.ipa`-filen på din iPhone → importera den med **`+`** i SideStore (med LocalDevVPN igång). SideStore uppdaterar appen på plats och behåller din inloggning och dina inställningar.
