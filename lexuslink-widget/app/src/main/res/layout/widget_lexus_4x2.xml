@@ -30,11 +30,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="@font/nobel_bold"
                 android:maxLines="1"
                 android:text="Lexus"
                 android:textColor="#FFF8FAFC"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvStatus"
@@ -43,6 +43,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="@font/nobel_book"
                 android:maxLines="1"
                 android:text="@string/widget_tap_to_sign_in"
                 android:textColor="#FFC8A96E"
@@ -92,8 +93,8 @@
                 android:maxLines="1"
                 android:text="Climate 21°"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/nobel_bold"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -123,8 +124,8 @@
                 android:maxLines="1"
                 android:text="@string/btn_hazards"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/nobel_bold"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -163,8 +164,8 @@
                 android:maxLines="1"
                 android:text="@string/btn_lock"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/nobel_bold"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -194,8 +195,8 @@
                 android:maxLines="1"
                 android:text="@string/btn_unlock"
                 android:textColor="#FFF1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/nobel_bold"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 

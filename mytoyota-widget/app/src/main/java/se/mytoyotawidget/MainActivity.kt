@@ -17,6 +17,10 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import se.mytoyotawidget.api.RemoteCommandType
@@ -50,8 +54,29 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val insetsController = WindowInsetsControllerCompat(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val baseLeft = binding.contentContainer.paddingLeft
+        val baseTop = binding.contentContainer.paddingTop
+        val baseRight = binding.contentContainer.paddingRight
+        val baseBottom = binding.contentContainer.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootScroll) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.contentContainer.setPadding(
+                baseLeft,
+                baseTop + bars.top,
+                baseRight,
+                baseBottom + maxOf(bars.bottom, ime.bottom),
+            )
+            insets
+        }
 
         prefs = WidgetPreferences(this)
         api = ToyotaApiClient(prefs)

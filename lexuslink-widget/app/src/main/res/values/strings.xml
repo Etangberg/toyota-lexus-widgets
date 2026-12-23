@@ -128,6 +128,17 @@
     <string name="notif_upstream_api_body">Upstream pytoyoda updated to %1$s. Open app to apply header or check for an update.</string>
     <string name="notif_api_breakage_title">Lexus API error (%1$d) — update may be needed</string>
 
+    <string name="nav_vehicle">Climate</string>
+    <string name="nav_widgets">Widgets</string>
+    <string name="nav_remote">Remote</string>
+    <string name="nav_account">Account</string>
+    <string name="brand_wordmark">LEXUS</string>
+    <string name="brand_subtitle">LINK WIDGET</string>
+    <string name="section_comfort">Cabin &amp; Comfort</string>
+    <string name="section_safety">Widget Safety</string>
+    <string name="signed_out_tab_hint">Sign in on the Account tab to configure your Lexus vehicle, widgets, and remote commands.</string>
+    <string name="btn_go_to_account">Go to Account</string>
+
     <string name="section_log">Activity Log</string>
     <string name="btn_clear">Clear</string>
     <string name="log_empty">No activity yet.</string>

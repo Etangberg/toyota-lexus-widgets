@@ -30,12 +30,12 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="3dp"
             android:ellipsize="end"
+            android:fontFamily="@font/nobel_bold"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Lexus"
             android:textColor="#FFF8FAFC"
-            android:textSize="9.5sp"
-            android:textStyle="bold" />
+            android:textSize="9.5sp" />
     </LinearLayout>
 
     <!-- Climate icon + temperature / action -->
@@ -58,12 +58,12 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="3dp"
             android:ellipsize="end"
+            android:fontFamily="@font/nobel_bold"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="21°"
             android:textColor="#FFF8FAFC"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- Live vehicle status -->
@@ -73,6 +73,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:ellipsize="end"
+        android:fontFamily="@font/nobel_book"
         android:gravity="center"
         android:includeFontPadding="false"
         android:maxLines="1"

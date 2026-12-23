@@ -17,6 +17,10 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import se.lexuslinkwidget.api.LexusApiClient
@@ -44,6 +48,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var api: LexusApiClient
 
     private var discoveredVehicles: List<VehicleSummary> = emptyList()
+    private var activeTabId: Int = R.id.nav_vehicle
+
     private val seatModes = listOf(
         SeatMode.OFF,
         SeatMode.HEATER,
@@ -58,8 +64,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val insetsController = WindowInsetsControllerCompat(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        applySystemBarInsets()
 
         prefs = WidgetPreferences(this)
         api = LexusApiClient(prefs)
@@ -71,10 +84,18 @@ class MainActivity : AppCompatActivity() {
         restoreState()
         requestNotificationPermissionIfNeeded()
 
+        val focusUpdates = intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true
+        val initialTab = when {
+            focusUpdates || !prefs.isSignedIn() -> R.id.nav_account
+            else -> R.id.nav_vehicle
+        }
+        binding.bottomNav.selectedItemId = initialTab
+        showTab(initialTab, animate = false)
+
         if (prefs.isSignedIn()) {
             loadVehicles(silent = true)
         }
-        if (intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true) {
+        if (focusUpdates) {
             checkForUpdatesNow(silent = false)
         }
     }
@@ -85,7 +106,51 @@ class MainActivity : AppCompatActivity() {
         refreshLogView()
     }
 
+    private fun applySystemBarInsets() {
+        val headerBaseTop = binding.headerBar.paddingTop
+        val headerBaseLeft = binding.headerBar.paddingLeft
+        val headerBaseRight = binding.headerBar.paddingRight
+        val headerBaseBottom = binding.headerBar.paddingBottom
+
+        val navBaseBottom = binding.bottomNav.paddingBottom
+        val navBaseLeft = binding.bottomNav.paddingLeft
+        val navBaseRight = binding.bottomNav.paddingRight
+        val navBaseTop = binding.bottomNav.paddingTop
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.headerBar.setPadding(
+                headerBaseLeft,
+                headerBaseTop + bars.top,
+                headerBaseRight,
+                headerBaseBottom,
+            )
+            val bottomInset = maxOf(bars.bottom, ime.bottom)
+            binding.bottomNav.setPadding(
+                navBaseLeft,
+                navBaseTop,
+                navBaseRight,
+                navBaseBottom + bottomInset,
+            )
+            insets
+        }
+    }
+
     private fun setupUi() {
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            showTab(item.itemId, animate = true)
+            true
+        }
+
+        binding.btnGoToAccount.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_account
+        }
+
+        binding.pillHeaderVehicle.setOnClickListener {
+            binding.bottomNav.selectedItemId = if (prefs.isSignedIn()) R.id.nav_vehicle else R.id.nav_account
+        }
+
         binding.btnSignIn.setOnClickListener {
             val email = binding.etEmail.text?.toString()?.trim().orEmpty()
             val password = binding.etPassword.text?.toString().orEmpty()
@@ -101,7 +166,7 @@ class MainActivity : AppCompatActivity() {
                     prefs.saveCredentials(email, password)
                     api.login(email, password)
                     prefs.appendLog("Signed in as $email (Lexus Link+ EU)")
-                    loadVehicles(silent = false)
+                    loadVehicles(silent = false, switchToVehicleTab = true)
                 } catch (e: Exception) {
                     val msg = e.message ?: "Sign-in failed"
                     prefs.appendLog("Sign-in error: $msg")
@@ -215,7 +280,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // Direct test buttons
+        // Direct test buttons (Remote tab)
         binding.btnTestClimateStart.setOnClickListener {
             runVehicleAction(getString(R.string.status_starting_climate)) { vin ->
                 val res = api.startClimate(vin, prefs.getClimateStartOptions())
@@ -278,7 +343,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Updates & API watcher buttons
+        // Updates & API watcher buttons (Account tab)
         binding.btnCheckUpdates.setOnClickListener {
             checkForUpdatesNow(silent = false)
         }
@@ -314,6 +379,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showTab(tabId: Int, animate: Boolean) {
+        activeTabId = tabId
+        val signedIn = prefs.isSignedIn()
+        val needsSignIn = !signedIn && tabId != R.id.nav_account
+
+        binding.cardSignedOutPrompt.visibility = if (needsSignIn) View.VISIBLE else View.GONE
+        binding.tabVehicle.visibility = if (!needsSignIn && tabId == R.id.nav_vehicle) View.VISIBLE else View.GONE
+        binding.tabWidgets.visibility = if (!needsSignIn && tabId == R.id.nav_widgets) View.VISIBLE else View.GONE
+        binding.tabRemote.visibility = if (!needsSignIn && tabId == R.id.nav_remote) View.VISIBLE else View.GONE
+        binding.tabAccount.visibility = if (tabId == R.id.nav_account) View.VISIBLE else View.GONE
+
+        binding.scrollContent.scrollTo(0, 0)
+
+        if (animate) {
+            val targetView = when {
+                needsSignIn -> binding.cardSignedOutPrompt
+                tabId == R.id.nav_vehicle -> binding.tabVehicle
+                tabId == R.id.nav_widgets -> binding.tabWidgets
+                tabId == R.id.nav_remote -> binding.tabRemote
+                else -> binding.tabAccount
+            }
+            targetView.alpha = 0f
+            targetView.animate().alpha(1f).setDuration(140L).start()
+        }
+    }
+
     private fun saveCustomVehicleName() {
         val vin = prefs.selectedVin
         if (vin.isBlank()) {
@@ -329,6 +420,7 @@ class MainActivity : AppCompatActivity() {
             updateVehicleDetails(active)
         } else {
             binding.tvVehicleSummary.text = "${prefs.effectiveVehicleName} • VIN …${vin.takeLast(6)}"
+            updateHeaderPill()
         }
 
         LexusWidgetUpdater.updateAllWidgets(this)
@@ -360,10 +452,11 @@ class MainActivity : AppCompatActivity() {
             binding.tvVehicleSummary.text =
                 "${prefs.effectiveVehicleName} • VIN …${prefs.selectedVin.takeLast(6)}"
         }
+        refreshUpdateCard()
         refreshLogView()
     }
 
-    private fun loadVehicles(silent: Boolean) {
+    private fun loadVehicles(silent: Boolean, switchToVehicleTab: Boolean = false) {
         if (!silent) {
             setBusy(true, getString(R.string.status_loading_vehicles))
         }
@@ -400,6 +493,9 @@ class MainActivity : AppCompatActivity() {
                 setBusy(false, getString(R.string.status_connected, prefs.effectiveVehicleName))
                 prefs.appendLog("Loaded ${vehicles.size} Lexus vehicle(s); selected ${prefs.effectiveVehicleName}")
                 LexusWidgetUpdater.updateAllWidgets(this@MainActivity)
+                if (switchToVehicleTab) {
+                    binding.bottomNav.selectedItemId = R.id.nav_vehicle
+                }
             } catch (e: Exception) {
                 val msg = e.message ?: "Failed to load vehicles"
                 prefs.appendLog("Load vehicles error: $msg")
@@ -430,6 +526,12 @@ class MainActivity : AppCompatActivity() {
         }
         binding.tvVehicleSummary.text =
             "${prefs.effectiveVehicleName} • VIN …${vehicle.vin.takeLast(6)}\n$capText"
+        updateHeaderPill()
+    }
+
+    private fun updateHeaderPill() {
+        val signedIn = prefs.isSignedIn() && prefs.selectedVin.isNotBlank()
+        binding.tvHeaderVehiclePill.text = if (signedIn) prefs.effectiveVehicleName else "Lexus EU"
     }
 
     private fun runVehicleAction(progressText: String, block: suspend (String) -> String) {
@@ -479,14 +581,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSignedInUi(signedIn: Boolean) {
         binding.btnSignOut.visibility = if (signedIn) View.VISIBLE else View.GONE
-        binding.cardVehicle.visibility = if (signedIn) View.VISIBLE else View.GONE
-        binding.cardWidgets.visibility = if (signedIn) View.VISIBLE else View.GONE
-        binding.cardControls.visibility = if (signedIn) View.VISIBLE else View.GONE
         binding.tvAccountBadge.text = if (signedIn) {
             getString(R.string.badge_signed_in, prefs.getEmail())
         } else {
             getString(R.string.badge_signed_out)
         }
+        updateHeaderPill()
+        showTab(activeTabId, animate = false)
     }
 
     private fun setBusy(busy: Boolean, statusText: String) {

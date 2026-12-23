@@ -6,11 +6,13 @@ local.properties
 *.iml
 .idea/
 
-# Keystores & secrets (never commit signing keys or credentials)
+# Keystores, secrets & licensed commercial font binaries
 *.jks
 *.keystore
 *.p12
 *.pem
+*.otf
+*.ttf
 google-services.json
 
 # Built APK binaries (distributed via GitHub Releases, not git history)

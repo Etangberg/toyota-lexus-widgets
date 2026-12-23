@@ -2,9 +2,25 @@
 <resources>
     <style name="Theme.LexusLinkWidget" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/lexus_gold</item>
+        <item name="colorOnPrimary">#0A0B0E</item>
         <item name="colorSecondary">@color/accent_blue</item>
-        <item name="android:statusBarColor">@color/surface_bg</item>
-        <item name="android:navigationBarColor">@color/surface_bg</item>
+        <item name="colorSecondaryContainer">@color/nav_indicator</item>
+        <item name="colorOnSecondaryContainer">@color/lexus_gold_bright</item>
+        <item name="colorSurface">@color/card_bg</item>
+        <item name="colorSurfaceContainer">@color/nav_bg</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/card_stroke</item>
+        <item name="android:fontFamily">@font/nobel</item>
+        <item name="fontFamily">@font/nobel</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/surface_bg</item>
+    </style>
+
+    <style name="Widget.Lexus.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/nav_indicator</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">30dp</item>
     </style>
 </resources>

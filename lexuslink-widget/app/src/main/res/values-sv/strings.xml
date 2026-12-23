@@ -128,6 +128,17 @@
     <string name="notif_upstream_api_body">pytoyoda uppdaterades till %1$s. Öppna appen för att aktivera header eller uppdatera.</string>
     <string name="notif_api_breakage_title">Lexus API-fel (%1$d) — uppdatering kan behövas</string>
 
+    <string name="nav_vehicle">Klimat</string>
+    <string name="nav_widgets">Widgetar</string>
+    <string name="nav_remote">Fjärr</string>
+    <string name="nav_account">Konto</string>
+    <string name="brand_wordmark">LEXUS</string>
+    <string name="brand_subtitle">LINK WIDGET</string>
+    <string name="section_comfort">Kupé &amp; komfort</string>
+    <string name="section_safety">Widgetsäkerhet</string>
+    <string name="signed_out_tab_hint">Logga in under fliken Konto för att konfigurera din Lexus, widgetar och fjärrkommandon.</string>
+    <string name="btn_go_to_account">Gå till Konto</string>
+
     <string name="section_log">Aktivitetslogg</string>
     <string name="btn_clear">Rensa</string>
     <string name="log_empty">Ingen aktivitet ännu.</string>

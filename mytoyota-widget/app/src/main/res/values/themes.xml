@@ -3,8 +3,8 @@
     <style name="Theme.MyToyotaWidget" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/toyota_red</item>
         <item name="colorSecondary">@color/accent_blue</item>
-        <item name="android:statusBarColor">@color/surface_bg</item>
-        <item name="android:navigationBarColor">@color/surface_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/surface_bg</item>
     </style>
 </resources>
