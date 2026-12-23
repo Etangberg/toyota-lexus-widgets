@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: toyota-lexus-widget-ios
