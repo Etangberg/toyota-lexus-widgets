@@ -63,32 +63,47 @@ jobs:
               m = re.search(rf'const\s+val\s+{name}\s*=\s*"([^"]+)"', content)
               return m.group(1) if m else None
 
+          def extract_swift(path: str, name: str) -> str | None:
+              with open(path, encoding="utf-8") as f:
+                  content = f.read()
+              m = re.search(rf'public\s+static\s+let\s+{name}\s*=\s*"([^"]+)"', content)
+              return m.group(1) if m else None
+
           CHECKS = [
-              ("CLIENT_VERSION", "CLIENT_VERSION"),
-              ("CLIENT_OS_NAME", "CLIENT_OS_NAME"),
-              ("VEHICLE_GUID_ENDPOINT", "ENDPOINT_VEHICLES"),
-              ("VEHICLE_GLOBAL_REMOTE_STATUS_ENDPOINT", "ENDPOINT_VEHICLE_STATUS"),
-              ("VEHICLE_GLOBAL_REMOTE_REFRESH_STATUS_ENDPOINT", "ENDPOINT_REFRESH_STATUS"),
-              ("VEHICLE_CLIMATE_STATUS_ENDPOINT", "ENDPOINT_CLIMATE_STATUS"),
-              ("VEHICLE_CLIMATE_STATUS_REFRESH_ENDPOINT", "ENDPOINT_REFRESH_CLIMATE_STATUS"),
-              ("VEHICLE_CLIMATE_CONTROL_ENDPOINT", "ENDPOINT_CLIMATE_CONTROL"),
-              ("VEHICLE_COMMAND_ENDPOINT", "ENDPOINT_REMOTE_COMMAND"),
+              ("CLIENT_VERSION", "CLIENT_VERSION", "clientVersion"),
+              ("CLIENT_OS_NAME", "CLIENT_OS_NAME", None),
+              ("VEHICLE_GUID_ENDPOINT", "ENDPOINT_VEHICLES", "endpointVehicles"),
+              ("VEHICLE_GLOBAL_REMOTE_STATUS_ENDPOINT", "ENDPOINT_VEHICLE_STATUS", "endpointVehicleStatus"),
+              ("VEHICLE_GLOBAL_REMOTE_REFRESH_STATUS_ENDPOINT", "ENDPOINT_REFRESH_STATUS", "endpointRefreshStatus"),
+              ("VEHICLE_CLIMATE_STATUS_ENDPOINT", "ENDPOINT_CLIMATE_STATUS", "endpointClimateStatus"),
+              ("VEHICLE_CLIMATE_STATUS_REFRESH_ENDPOINT", "ENDPOINT_REFRESH_CLIMATE_STATUS", "endpointRefreshClimateStatus"),
+              ("VEHICLE_CLIMATE_CONTROL_ENDPOINT", "ENDPOINT_CLIMATE_CONTROL", "endpointClimateControl"),
+              ("VEHICLE_COMMAND_ENDPOINT", "ENDPOINT_REMOTE_COMMAND", "endpointRemoteCommand"),
           ]
 
-          APPS = [
+          KT_APPS = [
+              ("ToyotaLexusWidget-Android", "toyota-lexus-widget-android/app/src/main/java/se/toyotalexuswidget/api/VehicleConstants.kt"),
               ("LexusLinkWidget", "lexuslink-widget/app/src/main/java/se/lexuslinkwidget/api/LexusConstants.kt"),
               ("MyToyotaWidget", "mytoyota-widget/app/src/main/java/se/mytoyotawidget/api/ToyotaConstants.kt"),
           ]
+          SWIFT_APPS = [
+              ("ToyotaLexusWidget-iOS", "toyota-lexus-widget-ios/Shared/VehicleConstants.swift"),
+          ]
 
           diffs = []
-          for py_key, kt_key in CHECKS:
+          for py_key, kt_key, swift_key in CHECKS:
               up_val = extract_py(upstream_const, py_key)
               if not up_val:
                   continue
-              for app_name, kt_path in APPS:
+              for app_name, kt_path in KT_APPS:
                   local_val = extract_kt(kt_path, kt_key)
                   if local_val != up_val:
                       diffs.append((app_name, kt_key, local_val, up_val))
+              if swift_key:
+                  for app_name, swift_path in SWIFT_APPS:
+                      local_val = extract_swift(swift_path, swift_key)
+                      if local_val != up_val:
+                          diffs.append((app_name, swift_key, local_val, up_val))
 
           if not diffs:
               print("All API constants match upstream pytoyoda.")
