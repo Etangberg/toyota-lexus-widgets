@@ -1,0 +1,125 @@
+name: Watch Upstream Toyota/Lexus EU API
+
+on:
+  schedule:
+    # Daily at 06:30 UTC (07:30 CET / 08:30 CEST)
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compare pytoyoda EU API constants against our apps
+        id: diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.request
+
+          CONST_URL = "https://raw.githubusercontent.com/pytoyoda/pytoyoda/main/pytoyoda/const.py"
+          RELEASE_URL = "https://api.github.com/repos/pytoyoda/pytoyoda/releases/latest"
+
+          req = urllib.request.Request(CONST_URL, headers={"User-Agent": "toyota-lexus-widgets-watcher"})
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              upstream_const = resp.read().decode("utf-8")
+
+          release_tag = "unknown"
+          release_url = "https://github.com/pytoyoda/pytoyoda/releases"
+          try:
+              rreq = urllib.request.Request(
+                  RELEASE_URL,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "toyota-lexus-widgets-watcher",
+                  },
+              )
+              with urllib.request.urlopen(rreq, timeout=20) as rresp:
+                  rel = json.loads(rresp.read().decode("utf-8"))
+                  release_tag = rel.get("tag_name") or "unknown"
+                  release_url = rel.get("html_url") or release_url
+          except Exception:
+              pass
+
+          def extract_py(text: str, name: str) -> str | None:
+              m = re.search(rf'^{name}\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+              return m.group(1) if m else None
+
+          def extract_kt(path: str, name: str) -> str | None:
+              with open(path, encoding="utf-8") as f:
+                  content = f.read()
+              m = re.search(rf'const\s+val\s+{name}\s*=\s*"([^"]+)"', content)
+              return m.group(1) if m else None
+
+          CHECKS = [
+              ("CLIENT_VERSION", "CLIENT_VERSION"),
+              ("CLIENT_OS_NAME", "CLIENT_OS_NAME"),
+              ("VEHICLE_GUID_ENDPOINT", "ENDPOINT_VEHICLES"),
+              ("VEHICLE_GLOBAL_REMOTE_STATUS_ENDPOINT", "ENDPOINT_VEHICLE_STATUS"),
+              ("VEHICLE_GLOBAL_REMOTE_REFRESH_STATUS_ENDPOINT", "ENDPOINT_REFRESH_STATUS"),
+              ("VEHICLE_CLIMATE_STATUS_ENDPOINT", "ENDPOINT_CLIMATE_STATUS"),
+              ("VEHICLE_CLIMATE_STATUS_REFRESH_ENDPOINT", "ENDPOINT_REFRESH_CLIMATE_STATUS"),
+              ("VEHICLE_CLIMATE_CONTROL_ENDPOINT", "ENDPOINT_CLIMATE_CONTROL"),
+              ("VEHICLE_COMMAND_ENDPOINT", "ENDPOINT_REMOTE_COMMAND"),
+          ]
+
+          APPS = [
+              ("LexusLinkWidget", "lexuslink-widget/app/src/main/java/se/lexuslinkwidget/api/LexusConstants.kt"),
+              ("MyToyotaWidget", "mytoyota-widget/app/src/main/java/se/mytoyotawidget/api/ToyotaConstants.kt"),
+          ]
+
+          diffs = []
+          for py_key, kt_key in CHECKS:
+              up_val = extract_py(upstream_const, py_key)
+              if not up_val:
+                  continue
+              for app_name, kt_path in APPS:
+                  local_val = extract_kt(kt_path, kt_key)
+                  if local_val != up_val:
+                      diffs.append((app_name, kt_key, local_val, up_val))
+
+          if not diffs:
+              print("All API constants match upstream pytoyoda.")
+              raise SystemExit(0)
+
+          up_ver = extract_py(upstream_const, "CLIENT_VERSION") or "unknown"
+          title = f"Upstream Toyota/Lexus EU API changed (pytoyoda {release_tag} / client {up_ver})"
+          lines = [
+              f"Detected upstream changes in `pytoyoda/pytoyoda` ({release_tag}):",
+              "",
+              "| App | Constant | Current | Upstream |",
+              "| --- | --- | --- | --- |",
+          ]
+          for app_name, kt_key, local_val, up_val in diffs:
+              lines.append(f"| {app_name} | `{kt_key}` | `{local_val}` | `{up_val}` |")
+          lines += [
+              "",
+              f"- Upstream release: {release_url}",
+              "- Next step: ask Antigravity to sync upstream changes, rebuild both APKs, and publish a new GitHub Release.",
+          ]
+          body = "\n".join(lines)
+
+          existing = subprocess.check_output(
+              ["gh", "issue", "list", "--state", "open", "--search", f'"{title}" in:title', "--json", "number,title"],
+              text=True,
+          )
+          open_issues = json.loads(existing)
+          if any(i.get("title") == title for i in open_issues):
+              print(f"Open issue already exists for: {title}")
+              raise SystemExit(0)
+
+          subprocess.check_call(["gh", "issue", "create", "--title", title, "--body", body])
+          print(f"Created alert issue: {title}")
+          PY

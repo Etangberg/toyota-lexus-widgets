@@ -1,0 +1,633 @@
+package se.lexuslinkwidget
+
+import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import se.lexuslinkwidget.api.LexusApiClient
+import se.lexuslinkwidget.api.LexusConstants
+import se.lexuslinkwidget.api.RemoteCommandType
+import se.lexuslinkwidget.api.SeatMode
+import se.lexuslinkwidget.api.VehicleSummary
+import se.lexuslinkwidget.data.WidgetPreferences
+import se.lexuslinkwidget.databinding.ActivityMainBinding
+import se.lexuslinkwidget.update.AppUpdateChecker
+import se.lexuslinkwidget.update.AppUpdateDownloader
+import se.lexuslinkwidget.update.AppUpdateInfo
+import se.lexuslinkwidget.update.AppUpdateNotifier
+import se.lexuslinkwidget.update.UpdateCheckWorker
+import se.lexuslinkwidget.widget.LexusClimate1x1WidgetProvider
+import se.lexuslinkwidget.widget.LexusClimateHazard2x1WidgetProvider
+import se.lexuslinkwidget.widget.LexusControl4x2WidgetProvider
+import se.lexuslinkwidget.widget.LexusWidgetUpdater
+import se.lexuslinkwidget.widget.RemoteCommandWorker
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var prefs: WidgetPreferences
+    private lateinit var api: LexusApiClient
+
+    private var discoveredVehicles: List<VehicleSummary> = emptyList()
+    private val seatModes = listOf(
+        SeatMode.OFF,
+        SeatMode.HEATER,
+        SeatMode.VENTILATION,
+    )
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        // Handled gracefully whether granted or denied.
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        prefs = WidgetPreferences(this)
+        api = LexusApiClient(prefs)
+
+        AppUpdateNotifier.ensureChannel(this)
+        UpdateCheckWorker.scheduleDaily(this)
+
+        setupUi()
+        restoreState()
+        requestNotificationPermissionIfNeeded()
+
+        if (prefs.isSignedIn()) {
+            loadVehicles(silent = true)
+        }
+        if (intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true) {
+            checkForUpdatesNow(silent = false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshUpdateCard()
+        refreshLogView()
+    }
+
+    private fun setupUi() {
+        binding.btnSignIn.setOnClickListener {
+            val email = binding.etEmail.text?.toString()?.trim().orEmpty()
+            val password = binding.etPassword.text?.toString().orEmpty()
+
+            if (email.isBlank() || password.isBlank()) {
+                Toast.makeText(this, R.string.toast_enter_credentials, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            setBusy(true, getString(R.string.status_signing_in))
+            lifecycleScope.launch {
+                try {
+                    prefs.saveCredentials(email, password)
+                    api.login(email, password)
+                    prefs.appendLog("Signed in as $email (Lexus Link+ EU)")
+                    loadVehicles(silent = false)
+                } catch (e: Exception) {
+                    val msg = e.message ?: "Sign-in failed"
+                    prefs.appendLog("Sign-in error: $msg")
+                    setBusy(false, msg)
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        binding.btnSignOut.setOnClickListener {
+            prefs.signOut()
+            discoveredVehicles = emptyList()
+            binding.etPassword.setText("")
+            binding.etCustomVehicleName.setText("")
+            updateSignedInUi(false)
+            LexusWidgetUpdater.updateAllWidgets(this)
+            prefs.appendLog("Signed out")
+            refreshLogView()
+        }
+
+        binding.spinnerVehicles.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val selected = discoveredVehicles.getOrNull(position) ?: return
+                prefs.saveSelectedVehicle(selected)
+                binding.etCustomVehicleName.setText(prefs.getCustomVehicleName(selected.vin))
+                updateVehicleDetails(selected)
+                LexusWidgetUpdater.updateAllWidgets(this@MainActivity)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        binding.btnSaveVehicleName.setOnClickListener {
+            saveCustomVehicleName()
+        }
+        binding.etCustomVehicleName.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                saveCustomVehicleName()
+                true
+            } else {
+                false
+            }
+        }
+
+        // Climate controls
+        binding.sliderTemp.addOnChangeListener { _, value, _ ->
+            prefs.climateTempC = value.toDouble()
+            binding.tvTempValue.text = "%.1f °C".format(value)
+            LexusWidgetUpdater.updateAllWidgets(this)
+        }
+
+        binding.switchFrontDefrost.setOnCheckedChangeListener { _, isChecked ->
+            prefs.climateFrontDefrost = isChecked
+        }
+        binding.switchRearDefog.setOnCheckedChangeListener { _, isChecked ->
+            prefs.climateRearDefog = isChecked
+        }
+        binding.switchSteeringHeater.setOnCheckedChangeListener { _, isChecked ->
+            prefs.climateSteeringHeater = isChecked
+        }
+
+        val seatLabels = listOf(
+            getString(R.string.seat_off),
+            getString(R.string.seat_heater),
+            getString(R.string.seat_ventilation),
+        )
+        val seatAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, seatLabels)
+        binding.spinnerDriverSeat.adapter = seatAdapter
+        binding.spinnerPassengerSeat.adapter = seatAdapter
+
+        binding.spinnerDriverSeat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.driverSeatMode = seatModes.getOrElse(position) { SeatMode.OFF }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        binding.spinnerPassengerSeat.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.passengerSeatMode = seatModes.getOrElse(position) { SeatMode.OFF }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        // Safety switches
+        binding.switchConfirmUnlock.setOnCheckedChangeListener { _, isChecked ->
+            prefs.confirmUnlock = isChecked
+        }
+        binding.switchConfirmClimate.setOnCheckedChangeListener { _, isChecked ->
+            prefs.confirmClimate = isChecked
+        }
+
+        // Pin buttons for all 3 widget layouts
+        binding.btnPinWidget1x1.setOnClickListener {
+            pinWidgetToHomeScreen(
+                LexusClimate1x1WidgetProvider::class.java,
+                getString(R.string.widget_1x1_name),
+            )
+        }
+        binding.btnPinWidget2x1.setOnClickListener {
+            pinWidgetToHomeScreen(
+                LexusClimateHazard2x1WidgetProvider::class.java,
+                getString(R.string.widget_2x1_name),
+            )
+        }
+        binding.btnPinWidget4x2.setOnClickListener {
+            pinWidgetToHomeScreen(
+                LexusControl4x2WidgetProvider::class.java,
+                getString(R.string.widget_4x2_name),
+            )
+        }
+
+        // Direct test buttons
+        binding.btnTestClimateStart.setOnClickListener {
+            runVehicleAction(getString(R.string.status_starting_climate)) { vin ->
+                val res = api.startClimate(vin, prefs.getClimateStartOptions())
+                if (res.success) {
+                    prefs.markClimateStarted()
+                    RemoteCommandWorker.scheduleClimatePoll(this@MainActivity, step = 0)
+                }
+                res.message
+            }
+        }
+        binding.btnTestClimateStop.setOnClickListener {
+            runVehicleAction(getString(R.string.status_stopping_climate)) { vin ->
+                val res = api.stopClimate(vin)
+                if (res.success) {
+                    prefs.markClimateStopped()
+                    RemoteCommandWorker.cancelClimatePolls(this@MainActivity)
+                }
+                res.message
+            }
+        }
+        binding.btnTestHazardsOn.setOnClickListener {
+            runVehicleAction(getString(R.string.status_triggering_hazards)) { vin ->
+                api.sendRemoteCommand(vin, RemoteCommandType.HAZARD_ON).message
+            }
+        }
+        binding.btnTestHazardsOff.setOnClickListener {
+            runVehicleAction(getString(R.string.status_stopping_hazards)) { vin ->
+                api.sendRemoteCommand(vin, RemoteCommandType.HAZARD_OFF).message
+            }
+        }
+        binding.btnTestLock.setOnClickListener {
+            runVehicleAction(getString(R.string.status_locking)) { vin ->
+                val res = api.sendRemoteCommand(vin, RemoteCommandType.DOOR_LOCK)
+                if (res.success) prefs.lockedState = true
+                res.message
+            }
+        }
+        binding.btnTestUnlock.setOnClickListener {
+            runVehicleAction(getString(R.string.status_unlocking)) { vin ->
+                val res = api.sendRemoteCommand(vin, RemoteCommandType.DOOR_UNLOCK)
+                if (res.success) prefs.lockedState = false
+                res.message
+            }
+        }
+        binding.btnTestRefresh.setOnClickListener {
+            runVehicleAction(getString(R.string.status_refreshing)) { vin ->
+                val live = api.fetchLiveStatus(vin, wakeVehicle = true)
+                prefs.saveLiveStatus(live)
+                if (!prefs.isClimateRunning()) {
+                    RemoteCommandWorker.cancelClimatePolls(this@MainActivity)
+                }
+                val lockStr = when (live.locked) {
+                    true -> getString(R.string.state_locked)
+                    false -> getString(R.string.state_unlocked)
+                    null -> "Lock: unknown"
+                }
+                val climateStr = live.climateStatus ?: "unknown"
+                val tempStr = live.currentTempC?.let { " (%.1f°C)".format(it) } ?: ""
+                "$lockStr • AC: $climateStr$tempStr"
+            }
+        }
+
+        // Updates & API watcher buttons
+        binding.btnCheckUpdates.setOnClickListener {
+            checkForUpdatesNow(silent = false)
+        }
+        binding.btnDownloadUpdate.setOnClickListener {
+            val info = prefs.getAvailableAppUpdate()
+            if (info != null) {
+                downloadAndInstallUpdate(info)
+            }
+        }
+        binding.btnApplyApiVersion.setOnClickListener {
+            val upstream = prefs.upstreamClientVersion
+            if (AppUpdateChecker.isValidSemver(upstream)) {
+                prefs.clientVersionOverride = upstream
+                val msg = getString(R.string.toast_api_version_applied, upstream)
+                prefs.appendLog(msg)
+                refreshUpdateCard()
+                refreshLogView()
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.btnResetApiVersion.setOnClickListener {
+            prefs.clientVersionOverride = ""
+            val msg = getString(R.string.toast_api_version_reset, LexusConstants.CLIENT_VERSION)
+            prefs.appendLog(msg)
+            refreshUpdateCard()
+            refreshLogView()
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnClearLog.setOnClickListener {
+            prefs.clearLogs()
+            refreshLogView()
+        }
+    }
+
+    private fun saveCustomVehicleName() {
+        val vin = prefs.selectedVin
+        if (vin.isBlank()) {
+            Toast.makeText(this, R.string.toast_sign_in_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val input = binding.etCustomVehicleName.text?.toString()?.trim().orEmpty()
+        prefs.setCustomVehicleName(input, vin)
+        binding.etCustomVehicleName.clearFocus()
+
+        val active = discoveredVehicles.firstOrNull { it.vin == vin }
+        if (active != null) {
+            updateVehicleDetails(active)
+        } else {
+            binding.tvVehicleSummary.text = "${prefs.effectiveVehicleName} • VIN …${vin.takeLast(6)}"
+        }
+
+        LexusWidgetUpdater.updateAllWidgets(this)
+        val toastText = if (input.isBlank()) {
+            getString(R.string.toast_vehicle_name_reset, prefs.effectiveVehicleName)
+        } else {
+            getString(R.string.toast_vehicle_name_saved, prefs.effectiveVehicleName)
+        }
+        prefs.appendLog(toastText)
+        refreshLogView()
+        Toast.makeText(this, toastText, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun restoreState() {
+        binding.etEmail.setText(prefs.getEmail())
+        binding.sliderTemp.value = prefs.climateTempC.toFloat().coerceIn(16.0f, 28.0f)
+        binding.tvTempValue.text = "%.1f °C".format(binding.sliderTemp.value)
+        binding.switchFrontDefrost.isChecked = prefs.climateFrontDefrost
+        binding.switchRearDefog.isChecked = prefs.climateRearDefog
+        binding.switchSteeringHeater.isChecked = prefs.climateSteeringHeater
+        binding.spinnerDriverSeat.setSelection(seatModes.indexOf(prefs.driverSeatMode).coerceAtLeast(0))
+        binding.spinnerPassengerSeat.setSelection(seatModes.indexOf(prefs.passengerSeatMode).coerceAtLeast(0))
+        binding.switchConfirmUnlock.isChecked = prefs.confirmUnlock
+        binding.switchConfirmClimate.isChecked = prefs.confirmClimate
+
+        updateSignedInUi(prefs.isSignedIn())
+        if (prefs.selectedVin.isNotBlank()) {
+            binding.etCustomVehicleName.setText(prefs.getCustomVehicleName())
+            binding.tvVehicleSummary.text =
+                "${prefs.effectiveVehicleName} • VIN …${prefs.selectedVin.takeLast(6)}"
+        }
+        refreshLogView()
+    }
+
+    private fun loadVehicles(silent: Boolean) {
+        if (!silent) {
+            setBusy(true, getString(R.string.status_loading_vehicles))
+        }
+        lifecycleScope.launch {
+            try {
+                val vehicles = api.getVehicles()
+                discoveredVehicles = vehicles
+                if (vehicles.isEmpty()) {
+                    setBusy(false, getString(R.string.status_no_vehicles))
+                    updateSignedInUi(true)
+                    return@launch
+                }
+
+                val labels = vehicles.map { v ->
+                    val year = v.modelYear?.let { " ($it)" } ?: ""
+                    val reg = v.registrationNumber?.let { " • $it" } ?: ""
+                    "${v.displayName}$year$reg"
+                }
+                val adapter = ArrayAdapter(
+                    this@MainActivity,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    labels,
+                )
+                binding.spinnerVehicles.adapter = adapter
+
+                val savedIndex = vehicles.indexOfFirst { it.vin == prefs.selectedVin }.coerceAtLeast(0)
+                binding.spinnerVehicles.setSelection(savedIndex)
+                val active = vehicles[savedIndex]
+                prefs.saveSelectedVehicle(active)
+                binding.etCustomVehicleName.setText(prefs.getCustomVehicleName(active.vin))
+                updateVehicleDetails(active)
+
+                updateSignedInUi(true)
+                setBusy(false, getString(R.string.status_connected, prefs.effectiveVehicleName))
+                prefs.appendLog("Loaded ${vehicles.size} Lexus vehicle(s); selected ${prefs.effectiveVehicleName}")
+                LexusWidgetUpdater.updateAllWidgets(this@MainActivity)
+            } catch (e: Exception) {
+                val msg = e.message ?: "Failed to load vehicles"
+                prefs.appendLog("Load vehicles error: $msg")
+                setBusy(false, msg)
+                if (!silent) {
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun updateVehicleDetails(vehicle: VehicleSummary) {
+        val caps = vehicle.capabilities
+        val supported = buildList {
+            if (caps.climate) add("Climate")
+            if (caps.doorLockUnlock) add("Lock/Unlock")
+            if (caps.hazardLights) add("Hazards")
+            if (caps.frontDefroster) add("Front Defrost")
+            if (caps.rearDefogger) add("Rear Defog")
+            if (caps.steeringHeater) add("Steering Heater")
+            if (caps.driverSeatHeater || caps.passengerSeatHeater) add("Seat Heaters")
+            if (caps.driverSeatVentilation || caps.passengerSeatVentilation) add("Seat Ventilation")
+        }
+        val capText = if (supported.isEmpty()) {
+            getString(R.string.caps_fallback)
+        } else {
+            supported.joinToString(" • ")
+        }
+        binding.tvVehicleSummary.text =
+            "${prefs.effectiveVehicleName} • VIN …${vehicle.vin.takeLast(6)}\n$capText"
+    }
+
+    private fun runVehicleAction(progressText: String, block: suspend (String) -> String) {
+        val vin = prefs.selectedVin
+        if (!prefs.isSignedIn() || vin.isBlank()) {
+            Toast.makeText(this, R.string.toast_sign_in_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        setBusy(true, progressText)
+        lifecycleScope.launch {
+            try {
+                val resultMsg = block(vin)
+                prefs.lastStatusMessage = resultMsg
+                prefs.appendLog(resultMsg)
+                setBusy(false, resultMsg)
+                LexusWidgetUpdater.updateAllWidgets(this@MainActivity)
+                Toast.makeText(this@MainActivity, resultMsg, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                val err = e.message ?: "Command failed"
+                prefs.appendLog("Error: $err")
+                setBusy(false, err)
+                Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun pinWidgetToHomeScreen(providerClass: Class<*>, widgetLabel: String) {
+        val appWidgetManager = AppWidgetManager.getInstance(this)
+        val provider = ComponentName(this, providerClass)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && appWidgetManager.isRequestPinAppWidgetSupported) {
+            val accepted = appWidgetManager.requestPinAppWidget(provider, null, null)
+            if (!accepted) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_pin_manual, widgetLabel),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        } else {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_pin_manual, widgetLabel),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    private fun updateSignedInUi(signedIn: Boolean) {
+        binding.btnSignOut.visibility = if (signedIn) View.VISIBLE else View.GONE
+        binding.cardVehicle.visibility = if (signedIn) View.VISIBLE else View.GONE
+        binding.cardWidgets.visibility = if (signedIn) View.VISIBLE else View.GONE
+        binding.cardControls.visibility = if (signedIn) View.VISIBLE else View.GONE
+        binding.tvAccountBadge.text = if (signedIn) {
+            getString(R.string.badge_signed_in, prefs.getEmail())
+        } else {
+            getString(R.string.badge_signed_out)
+        }
+    }
+
+    private fun setBusy(busy: Boolean, statusText: String) {
+        binding.progressBar.visibility = if (busy) View.VISIBLE else View.GONE
+        binding.tvStatusBanner.text = statusText
+        binding.btnSignIn.isEnabled = !busy
+        refreshLogView()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !prefs.askedNotificationPermission) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            prefs.askedNotificationPermission = true
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun refreshUpdateCard() {
+        val installedVersion = BuildConfig.VERSION_NAME
+        val activeApiVersion = prefs.getClientVersion()
+        binding.tvVersionInfo.text = getString(
+            R.string.update_version_summary,
+            installedVersion,
+            activeApiVersion,
+        )
+
+        var available = prefs.getAvailableAppUpdate()
+        if (available != null && AppUpdateChecker.compareSemver(available.versionName, installedVersion) <= 0) {
+            prefs.clearAvailableAppUpdate()
+            available = null
+        }
+
+        val upstream = prefs.upstreamClientVersion
+        val upstreamNewer = upstream.isNotBlank() &&
+            AppUpdateChecker.compareSemver(upstream, activeApiVersion) > 0
+
+        if (available != null) {
+            val firstLine = available.releaseNotes.lines().firstOrNull { it.isNotBlank() }?.take(100)
+            val banner = getString(R.string.update_available_banner, available.versionName)
+            binding.tvUpdateStatus.text = if (firstLine != null) "$banner — $firstLine" else banner
+            binding.btnDownloadUpdate.visibility = View.VISIBLE
+            binding.btnDownloadUpdate.text = getString(R.string.btn_download_update, available.versionName)
+        } else if (upstreamNewer) {
+            binding.tvUpdateStatus.text = getString(R.string.upstream_api_changed, upstream)
+            binding.btnDownloadUpdate.visibility = View.GONE
+        } else {
+            binding.tvUpdateStatus.text = getString(R.string.update_up_to_date)
+            binding.btnDownloadUpdate.visibility = View.GONE
+        }
+
+        if (upstreamNewer) {
+            binding.btnApplyApiVersion.visibility = View.VISIBLE
+            binding.btnApplyApiVersion.text = getString(R.string.btn_apply_api_version, upstream)
+        } else {
+            binding.btnApplyApiVersion.visibility = View.GONE
+        }
+
+        binding.btnResetApiVersion.visibility =
+            if (prefs.clientVersionOverride.isNotBlank()) View.VISIBLE else View.GONE
+    }
+
+    private fun checkForUpdatesNow(silent: Boolean) {
+        if (!silent) {
+            setBusy(true, getString(R.string.status_checking_updates))
+        }
+        lifecycleScope.launch {
+            val res = AppUpdateChecker.checkForUpdates(
+                currentAppVersion = BuildConfig.VERSION_NAME,
+                activeClientVersion = prefs.getClientVersion(),
+            )
+            prefs.lastUpdateCheckMs = System.currentTimeMillis()
+            if (res.appUpdate != null) {
+                prefs.saveAvailableAppUpdate(res.appUpdate)
+            } else if (res.error == null) {
+                prefs.clearAvailableAppUpdate()
+            }
+            if (res.upstreamClientVersion != null) {
+                prefs.upstreamClientVersion = res.upstreamClientVersion
+            }
+            refreshUpdateCard()
+
+            val statusMsg = when {
+                res.appUpdate != null -> getString(R.string.update_available_banner, res.appUpdate.versionName)
+                res.upstreamClientVersionNewer && res.upstreamClientVersion != null ->
+                    getString(R.string.upstream_api_changed, res.upstreamClientVersion)
+                res.error != null -> res.error
+                else -> getString(R.string.update_up_to_date)
+            }
+            prefs.appendLog("Update check: $statusMsg")
+            setBusy(false, statusMsg)
+            if (!silent) {
+                Toast.makeText(this@MainActivity, statusMsg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun downloadAndInstallUpdate(info: AppUpdateInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.toast_allow_unknown_apps, Toast.LENGTH_LONG).show()
+            val settingsIntent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName"),
+            )
+            startActivity(settingsIntent)
+            return
+        }
+
+        setBusy(true, getString(R.string.status_downloading_update, info.versionName))
+        binding.btnDownloadUpdate.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val apkFile = AppUpdateDownloader.downloadApk(
+                    this@MainActivity,
+                    info.downloadUrl,
+                    info.assetName,
+                )
+                prefs.appendLog("Downloaded ${info.assetName}, launching installer")
+                setBusy(false, getString(R.string.update_available_banner, info.versionName))
+                startActivity(AppUpdateDownloader.buildInstallIntent(this@MainActivity, apkFile))
+            } catch (e: Exception) {
+                val err = e.message ?: "Update download failed"
+                prefs.appendLog("Update download error: $err")
+                setBusy(false, err)
+                Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
+            } finally {
+                binding.btnDownloadUpdate.isEnabled = true
+            }
+        }
+    }
+
+    private fun refreshLogView() {
+        val logs = prefs.getLogs()
+        binding.tvActivityLog.text = if (logs.isEmpty()) {
+            getString(R.string.log_empty)
+        } else {
+            logs.joinToString("\n")
+        }
+    }
+}

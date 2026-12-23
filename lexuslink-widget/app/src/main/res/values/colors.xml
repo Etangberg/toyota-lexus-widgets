@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface_bg">#0A0C10</color>
+    <color name="card_bg">#13161E</color>
+    <color name="card_stroke">#33C8A96E</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="lexus_gold">#C8A96E</color>
+    <color name="accent_blue">#38BDF8</color>
+</resources>

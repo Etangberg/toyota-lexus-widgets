@@ -1,0 +1,23 @@
+# Gradle / Android build artifacts
+.gradle/
+**/build/
+**/.cxx/
+local.properties
+*.iml
+.idea/
+
+# Keystores & secrets (never commit signing keys or credentials)
+*.jks
+*.keystore
+*.p12
+*.pem
+google-services.json
+
+# Built APK binaries (distributed via GitHub Releases, not git history)
+*.apk
+*.aab
+*.ap_
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

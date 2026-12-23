@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyToyota Widget</string>
+    <string name="widget_name">MyToyota Controls (4×2)</string>
+    <string name="widget_description">Start Climate, Hazard Lights, Lock, and Unlock your Toyota (Europe)</string>
+    <string name="cd_refresh">Refresh vehicle status</string>
+    <string name="cd_climate">Start or stop climate control</string>
+    <string name="cd_hazards">Flash hazard lights</string>
+    <string name="cd_lock">Lock doors</string>
+    <string name="cd_unlock">Unlock doors</string>
+</resources>
