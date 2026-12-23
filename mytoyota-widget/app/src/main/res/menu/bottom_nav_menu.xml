@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_vehicle"
+        android:icon="@drawable/ic_nav_climate"
+        android:title="@string/nav_vehicle" />
+    <item
+        android:id="@+id/nav_widgets"
+        android:icon="@drawable/ic_nav_widgets"
+        android:title="@string/nav_widgets" />
+    <item
+        android:id="@+id/nav_remote"
+        android:icon="@drawable/ic_nav_remote"
+        android:title="@string/nav_remote" />
+    <item
+        android:id="@+id/nav_account"
+        android:icon="@drawable/ic_nav_account"
+        android:title="@string/nav_account" />
+</menu>

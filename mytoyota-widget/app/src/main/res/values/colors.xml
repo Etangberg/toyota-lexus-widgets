@@ -1,10 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="surface_bg">#0D1117</color>
-    <color name="card_bg">#161B24</color>
-    <color name="card_stroke">#28FFFFFF</color>
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="toyota_red">#EB0A1E</color>
-    <color name="accent_blue">#38BDF8</color>
+    <!-- Toyota Architectural Silver-Grey Light Theme -->
+    <color name="surface_bg">#E5E8EC</color>
+    <color name="card_bg">#F6F7F9</color>
+    <color name="card_bg_elevated">#DFE4EA</color>
+    <color name="card_stroke">#C5CBD4</color>
+    <color name="divider_hairline">#1C12161E</color>
+    <color name="nav_bg">#EFF1F4</color>
+    <color name="nav_indicator">#1EEB0A1E</color>
+    <color name="text_primary">#12161E</color>
+    <color name="text_secondary">#545E6E</color>
+    <color name="toyota_red">#D60A1C</color>
+    <color name="toyota_red_bright">#C8091A</color>
+    <color name="toyota_red_subtle">#1AE60A1E</color>
+    <color name="on_primary_btn">#FFFFFF</color>
+    <color name="slider_track_inactive">#3012161E</color>
+    <color name="header_start">#F2F4F7</color>
+    <color name="header_end">#DCE0E6</color>
+    <color name="panel_start">#ECEFF3</color>
+    <color name="panel_end">#E1E5EB</color>
+    <color name="panel_stroke">#C4CAD3</color>
+    <color name="badge_fill">#1412161E</color>
+    <color name="badge_stroke">#3312161E</color>
+    <color name="badge_text">#12161E</color>
+    <color name="accent_blue">#0284C7</color>
 </resources>

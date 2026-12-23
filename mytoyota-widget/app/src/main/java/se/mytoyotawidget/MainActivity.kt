@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +29,7 @@ import se.mytoyotawidget.api.ToyotaApiClient
 import se.mytoyotawidget.api.ToyotaBrand
 import se.mytoyotawidget.api.ToyotaConstants
 import se.mytoyotawidget.api.VehicleSummary
+import se.mytoyotawidget.data.AppThemeMode
 import se.mytoyotawidget.data.WidgetPreferences
 import se.mytoyotawidget.databinding.ActivityMainBinding
 import se.mytoyotawidget.update.AppUpdateChecker
@@ -45,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var api: ToyotaApiClient
 
     private var discoveredVehicles: List<VehicleSummary> = emptyList()
+    private var activeTabId: Int = R.id.nav_vehicle
+    private var isUpdatingThemeUi: Boolean = false
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -55,28 +59,15 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        val isLightTheme = !isNightModeActive()
         val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-        insetsController.isAppearanceLightStatusBars = false
-        insetsController.isAppearanceLightNavigationBars = false
+        insetsController.isAppearanceLightStatusBars = isLightTheme
+        insetsController.isAppearanceLightNavigationBars = isLightTheme
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val baseLeft = binding.contentContainer.paddingLeft
-        val baseTop = binding.contentContainer.paddingTop
-        val baseRight = binding.contentContainer.paddingRight
-        val baseBottom = binding.contentContainer.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(binding.rootScroll) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            binding.contentContainer.setPadding(
-                baseLeft,
-                baseTop + bars.top,
-                baseRight,
-                baseBottom + maxOf(bars.bottom, ime.bottom),
-            )
-            insets
-        }
+        applySystemBarInsets()
 
         prefs = WidgetPreferences(this)
         api = ToyotaApiClient(prefs)
@@ -88,21 +79,115 @@ class MainActivity : AppCompatActivity() {
         restoreState()
         requestNotificationPermissionIfNeeded()
 
+        val focusUpdates = intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true
+        val restoredTab = savedInstanceState?.getInt(STATE_ACTIVE_TAB, 0) ?: 0
+        val initialTab = when {
+            focusUpdates -> R.id.nav_account
+            restoredTab != 0 -> restoredTab
+            !prefs.isSignedIn() -> R.id.nav_account
+            else -> R.id.nav_vehicle
+        }
+        binding.bottomNav.selectedItemId = initialTab
+        showTab(initialTab, animate = false)
+
         if (prefs.isSignedIn()) {
             loadVehicles(silent = true)
         }
-        if (intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true) {
+        if (focusUpdates) {
             checkForUpdatesNow(silent = false)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_ACTIVE_TAB, activeTabId)
     }
 
     override fun onResume() {
         super.onResume()
         refreshUpdateCard()
         refreshLogView()
+        ToyotaControlWidgetProvider.updateAllWidgets(this)
+    }
+
+    private fun isNightModeActive(): Boolean {
+        val nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return nightMask == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun applyThemeSelection(mode: AppThemeMode) {
+        if (mode == prefs.themeMode) return
+        prefs.themeMode = mode
+        ToyotaControlWidgetProvider.updateAllWidgets(this)
+        mode.applyNightMode()
+    }
+
+    private fun applySystemBarInsets() {
+        val headerBaseTop = binding.headerBar.paddingTop
+        val headerBaseLeft = binding.headerBar.paddingLeft
+        val headerBaseRight = binding.headerBar.paddingRight
+        val headerBaseBottom = binding.headerBar.paddingBottom
+
+        val navBaseBottom = binding.bottomNav.paddingBottom
+        val navBaseLeft = binding.bottomNav.paddingLeft
+        val navBaseRight = binding.bottomNav.paddingRight
+        val navBaseTop = binding.bottomNav.paddingTop
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.headerBar.setPadding(
+                headerBaseLeft,
+                headerBaseTop + bars.top,
+                headerBaseRight,
+                headerBaseBottom,
+            )
+            val bottomInset = maxOf(bars.bottom, ime.bottom)
+            binding.bottomNav.setPadding(
+                navBaseLeft,
+                navBaseTop,
+                navBaseRight,
+                navBaseBottom + bottomInset,
+            )
+            insets
+        }
     }
 
     private fun setupUi() {
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            showTab(item.itemId, animate = true)
+            true
+        }
+
+        binding.btnGoToAccount.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_account
+        }
+
+        binding.pillHeaderVehicle.setOnClickListener {
+            binding.bottomNav.selectedItemId = if (prefs.isSignedIn()) R.id.nav_vehicle else R.id.nav_account
+        }
+
+        binding.btnToggleTheme.setOnClickListener {
+            val target = if (isNightModeActive()) AppThemeMode.LIGHT else AppThemeMode.DARK
+            applyThemeSelection(target)
+        }
+
+        binding.toggleThemeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingThemeUi) return@addOnButtonCheckedListener
+            val mode = when (checkedId) {
+                R.id.btnThemeDark -> AppThemeMode.DARK
+                R.id.btnThemeLight -> AppThemeMode.LIGHT
+                else -> AppThemeMode.SYSTEM
+            }
+            applyThemeSelection(mode)
+        }
+
+        binding.switchWidgetMatchTheme.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingThemeUi) return@setOnCheckedChangeListener
+            prefs.widgetMatchesTheme = isChecked
+            ToyotaControlWidgetProvider.updateAllWidgets(this)
+        }
+
         // Brand toggle
         if (prefs.getBrand() == ToyotaBrand.LEXUS) {
             binding.radioLexus.isChecked = true
@@ -117,17 +202,17 @@ class MainActivity : AppCompatActivity() {
             val brand = if (binding.radioLexus.isChecked) ToyotaBrand.LEXUS else ToyotaBrand.TOYOTA
 
             if (email.isBlank() || password.isBlank()) {
-                Toast.makeText(this, "Enter your MyToyota email and password", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_enter_credentials, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            setBusy(true, "Signing in to MyToyota Europe…")
+            setBusy(true, getString(R.string.status_signing_in))
             lifecycleScope.launch {
                 try {
                     prefs.saveCredentials(email, password, brand)
                     api.login(email, password, brand)
                     prefs.appendLog("Signed in as $email (${brand.label} EU)")
-                    loadVehicles(silent = false)
+                    loadVehicles(silent = false, switchToVehicleTab = true)
                 } catch (e: Exception) {
                     val msg = e.message ?: "Sign-in failed"
                     prefs.appendLog("Sign-in error: $msg")
@@ -205,7 +290,7 @@ class MainActivity : AppCompatActivity() {
 
         // Direct test buttons
         binding.btnTestClimateStart.setOnClickListener {
-            runVehicleAction("Starting climate…") { vin ->
+            runVehicleAction(getString(R.string.status_starting_climate)) { vin ->
                 val res = api.startClimate(vin, prefs.getClimateStartOptions())
                 if (res.success) {
                     prefs.markClimateStarted()
@@ -215,7 +300,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.btnTestClimateStop.setOnClickListener {
-            runVehicleAction("Stopping climate…") { vin ->
+            runVehicleAction(getString(R.string.status_stopping_climate)) { vin ->
                 val res = api.stopClimate(vin)
                 if (res.success) {
                     prefs.markClimateStopped()
@@ -225,44 +310,44 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.btnTestHazardsOn.setOnClickListener {
-            runVehicleAction("Activating hazard lights…") { vin ->
+            runVehicleAction(getString(R.string.status_triggering_hazards)) { vin ->
                 api.sendRemoteCommand(vin, RemoteCommandType.HAZARD_ON).message
             }
         }
         binding.btnTestHazardsOff.setOnClickListener {
-            runVehicleAction("Stopping hazard lights…") { vin ->
+            runVehicleAction(getString(R.string.status_stopping_hazards)) { vin ->
                 api.sendRemoteCommand(vin, RemoteCommandType.HAZARD_OFF).message
             }
         }
         binding.btnTestLock.setOnClickListener {
-            runVehicleAction("Locking doors…") { vin ->
+            runVehicleAction(getString(R.string.status_locking)) { vin ->
                 val res = api.sendRemoteCommand(vin, RemoteCommandType.DOOR_LOCK)
                 if (res.success) prefs.lockedState = true
                 res.message
             }
         }
         binding.btnTestUnlock.setOnClickListener {
-            runVehicleAction("Unlocking doors…") { vin ->
+            runVehicleAction(getString(R.string.status_unlocking)) { vin ->
                 val res = api.sendRemoteCommand(vin, RemoteCommandType.DOOR_UNLOCK)
                 if (res.success) prefs.lockedState = false
                 res.message
             }
         }
         binding.btnTestRefresh.setOnClickListener {
-            runVehicleAction("Refreshing vehicle status…") { vin ->
+            runVehicleAction(getString(R.string.status_refreshing)) { vin ->
                 val live = api.fetchLiveStatus(vin, wakeVehicle = true)
                 prefs.saveLiveStatus(live)
                 if (!prefs.isClimateRunning()) {
                     RemoteCommandWorker.cancelClimatePolls(this@MainActivity)
                 }
                 val lockStr = when (live.locked) {
-                    true -> "Locked"
-                    false -> "Unlocked"
+                    true -> getString(R.string.state_locked)
+                    false -> getString(R.string.state_unlocked)
                     null -> "Lock: unknown"
                 }
                 val climateStr = live.climateStatus ?: "unknown"
                 val tempStr = live.currentTempC?.let { " (%.1f°C)".format(it) } ?: ""
-                "$lockStr • Climate: $climateStr$tempStr"
+                "$lockStr • AC: $climateStr$tempStr"
             }
         }
 
@@ -280,7 +365,7 @@ class MainActivity : AppCompatActivity() {
             val upstream = prefs.upstreamClientVersion
             if (AppUpdateChecker.isValidSemver(upstream)) {
                 prefs.clientVersionOverride = upstream
-                val msg = "Now sending EU API header $upstream"
+                val msg = getString(R.string.toast_api_version_applied, upstream)
                 prefs.appendLog(msg)
                 refreshUpdateCard()
                 refreshLogView()
@@ -289,7 +374,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnResetApiVersion.setOnClickListener {
             prefs.clientVersionOverride = ""
-            val msg = "API header reset to built-in ${ToyotaConstants.CLIENT_VERSION}"
+            val msg = getString(R.string.toast_api_version_reset, ToyotaConstants.CLIENT_VERSION)
             prefs.appendLog(msg)
             refreshUpdateCard()
             refreshLogView()
@@ -302,10 +387,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showTab(tabId: Int, animate: Boolean) {
+        activeTabId = tabId
+        val signedIn = prefs.isSignedIn()
+        val needsSignIn = !signedIn && tabId != R.id.nav_account
+
+        binding.cardSignedOutPrompt.visibility = if (needsSignIn) View.VISIBLE else View.GONE
+        binding.tabVehicle.visibility = if (!needsSignIn && tabId == R.id.nav_vehicle) View.VISIBLE else View.GONE
+        binding.tabWidgets.visibility = if (!needsSignIn && tabId == R.id.nav_widgets) View.VISIBLE else View.GONE
+        binding.tabRemote.visibility = if (!needsSignIn && tabId == R.id.nav_remote) View.VISIBLE else View.GONE
+        binding.tabAccount.visibility = if (tabId == R.id.nav_account) View.VISIBLE else View.GONE
+
+        binding.scrollContent.scrollTo(0, 0)
+
+        if (animate) {
+            val targetView = when {
+                needsSignIn -> binding.cardSignedOutPrompt
+                tabId == R.id.nav_vehicle -> binding.tabVehicle
+                tabId == R.id.nav_widgets -> binding.tabWidgets
+                tabId == R.id.nav_remote -> binding.tabRemote
+                else -> binding.tabAccount
+            }
+            targetView.alpha = 0f
+            targetView.animate().alpha(1f).setDuration(140L).start()
+        }
+    }
+
     private fun saveCustomVehicleName() {
         val vin = prefs.selectedVin
         if (vin.isBlank()) {
-            Toast.makeText(this, "Sign in and select a vehicle first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.toast_sign_in_first, Toast.LENGTH_SHORT).show()
             return
         }
         val input = binding.etCustomVehicleName.text?.toString()?.trim().orEmpty()
@@ -317,13 +428,14 @@ class MainActivity : AppCompatActivity() {
             updateVehicleDetails(active)
         } else {
             binding.tvVehicleSummary.text = "${prefs.effectiveVehicleName} • VIN …${vin.takeLast(6)}"
+            updateHeaderPill()
         }
 
         ToyotaControlWidgetProvider.updateAllWidgets(this)
         val toastText = if (input.isBlank()) {
-            "Reset to default name: ${prefs.effectiveVehicleName}"
+            getString(R.string.toast_vehicle_name_reset, prefs.effectiveVehicleName)
         } else {
-            "Widget name saved: ${prefs.effectiveVehicleName}"
+            getString(R.string.toast_vehicle_name_saved, prefs.effectiveVehicleName)
         }
         prefs.appendLog(toastText)
         refreshLogView()
@@ -340,25 +452,36 @@ class MainActivity : AppCompatActivity() {
         binding.switchConfirmUnlock.isChecked = prefs.confirmUnlock
         binding.switchConfirmClimate.isChecked = prefs.confirmClimate
 
+        isUpdatingThemeUi = true
+        val themeBtnId = when (prefs.themeMode) {
+            AppThemeMode.DARK -> R.id.btnThemeDark
+            AppThemeMode.LIGHT -> R.id.btnThemeLight
+            AppThemeMode.SYSTEM -> R.id.btnThemeSystem
+        }
+        binding.toggleThemeGroup.check(themeBtnId)
+        binding.switchWidgetMatchTheme.isChecked = prefs.widgetMatchesTheme
+        isUpdatingThemeUi = false
+
         updateSignedInUi(prefs.isSignedIn())
         if (prefs.selectedVin.isNotBlank()) {
             binding.etCustomVehicleName.setText(prefs.getCustomVehicleName())
             binding.tvVehicleSummary.text =
                 "${prefs.effectiveVehicleName} • VIN …${prefs.selectedVin.takeLast(6)}"
         }
+        refreshUpdateCard()
         refreshLogView()
     }
 
-    private fun loadVehicles(silent: Boolean) {
+    private fun loadVehicles(silent: Boolean, switchToVehicleTab: Boolean = false) {
         if (!silent) {
-            setBusy(true, "Loading vehicles…")
+            setBusy(true, getString(R.string.status_loading_vehicles))
         }
         lifecycleScope.launch {
             try {
                 val vehicles = api.getVehicles()
                 discoveredVehicles = vehicles
                 if (vehicles.isEmpty()) {
-                    setBusy(false, "Signed in, but no connected vehicles found.")
+                    setBusy(false, getString(R.string.status_no_vehicles))
                     updateSignedInUi(true)
                     return@launch
                 }
@@ -383,9 +506,12 @@ class MainActivity : AppCompatActivity() {
                 updateVehicleDetails(active)
 
                 updateSignedInUi(true)
-                setBusy(false, "Connected to ${prefs.effectiveVehicleName}")
+                setBusy(false, getString(R.string.status_connected, prefs.effectiveVehicleName))
                 prefs.appendLog("Loaded ${vehicles.size} vehicle(s); selected ${prefs.effectiveVehicleName}")
                 ToyotaControlWidgetProvider.updateAllWidgets(this@MainActivity)
+                if (switchToVehicleTab) {
+                    binding.bottomNav.selectedItemId = R.id.nav_vehicle
+                }
             } catch (e: Exception) {
                 val msg = e.message ?: "Failed to load vehicles"
                 prefs.appendLog("Load vehicles error: $msg")
@@ -407,15 +533,25 @@ class MainActivity : AppCompatActivity() {
             if (caps.rearDefogger) add("Rear Defog")
             if (caps.steeringHeater) add("Steering Heater")
         }
-        val capText = if (supported.isEmpty()) "Capabilities not reported (commands still enabled)" else supported.joinToString(" • ")
+        val capText = if (supported.isEmpty()) {
+            getString(R.string.caps_fallback)
+        } else {
+            supported.joinToString(" • ")
+        }
         binding.tvVehicleSummary.text =
             "${prefs.effectiveVehicleName} • VIN …${vehicle.vin.takeLast(6)}\n$capText"
+        updateHeaderPill()
+    }
+
+    private fun updateHeaderPill() {
+        val signedIn = prefs.isSignedIn() && prefs.selectedVin.isNotBlank()
+        binding.tvHeaderVehiclePill.text = if (signedIn) prefs.effectiveVehicleName else "MyToyota"
     }
 
     private fun runVehicleAction(progressText: String, block: suspend (String) -> String) {
         val vin = prefs.selectedVin
         if (!prefs.isSignedIn() || vin.isBlank()) {
-            Toast.makeText(this, "Sign in and select a vehicle first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.toast_sign_in_first, Toast.LENGTH_SHORT).show()
             return
         }
         setBusy(true, progressText)
@@ -442,30 +578,22 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && appWidgetManager.isRequestPinAppWidgetSupported) {
             val accepted = appWidgetManager.requestPinAppWidget(provider, null, null)
             if (!accepted) {
-                Toast.makeText(
-                    this,
-                    "Add manually: long-press Home Screen → Widgets → MyToyota 4×2",
-                    Toast.LENGTH_LONG,
-                ).show()
+                Toast.makeText(this, R.string.toast_pin_manual, Toast.LENGTH_LONG).show()
             }
         } else {
-            Toast.makeText(
-                this,
-                "Long-press Home Screen → Widgets → MyToyota 4×2",
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast.makeText(this, R.string.toast_pin_manual, Toast.LENGTH_LONG).show()
         }
     }
 
     private fun updateSignedInUi(signedIn: Boolean) {
         binding.btnSignOut.visibility = if (signedIn) View.VISIBLE else View.GONE
-        binding.cardVehicle.visibility = if (signedIn) View.VISIBLE else View.GONE
-        binding.cardControls.visibility = if (signedIn) View.VISIBLE else View.GONE
         binding.tvAccountBadge.text = if (signedIn) {
-            "Signed in: ${prefs.getEmail()} (Europe)"
+            getString(R.string.badge_signed_in, prefs.getEmail())
         } else {
-            "Not signed in • Region: Europe (Sweden)"
+            getString(R.string.badge_signed_out)
         }
+        updateHeaderPill()
+        showTab(activeTabId, animate = false)
     }
 
     private fun setBusy(busy: Boolean, statusText: String) {
@@ -491,7 +619,11 @@ class MainActivity : AppCompatActivity() {
     private fun refreshUpdateCard() {
         val installedVersion = BuildConfig.VERSION_NAME
         val activeApiVersion = prefs.getClientVersion()
-        binding.tvVersionInfo.text = "Installed: v$installedVersion • API header: $activeApiVersion"
+        binding.tvVersionInfo.text = getString(
+            R.string.update_version_summary,
+            installedVersion,
+            activeApiVersion,
+        )
 
         var available = prefs.getAvailableAppUpdate()
         if (available != null && AppUpdateChecker.compareSemver(available.versionName, installedVersion) <= 0) {
@@ -505,22 +637,21 @@ class MainActivity : AppCompatActivity() {
 
         if (available != null) {
             val firstLine = available.releaseNotes.lines().firstOrNull { it.isNotBlank() }?.take(100)
-            val banner = "New version available: v${available.versionName}"
+            val banner = getString(R.string.update_available_banner, available.versionName)
             binding.tvUpdateStatus.text = if (firstLine != null) "$banner — $firstLine" else banner
             binding.btnDownloadUpdate.visibility = View.VISIBLE
-            binding.btnDownloadUpdate.text = "Download & Update (v${available.versionName})"
+            binding.btnDownloadUpdate.text = getString(R.string.btn_download_update, available.versionName)
         } else if (upstreamNewer) {
-            binding.tvUpdateStatus.text =
-                "Toyota/Lexus EU API updated to $upstream — apply header now or update the app."
+            binding.tvUpdateStatus.text = getString(R.string.upstream_api_changed, upstream)
             binding.btnDownloadUpdate.visibility = View.GONE
         } else {
-            binding.tvUpdateStatus.text = "Up to date (checked daily via GitHub Releases & pytoyoda)"
+            binding.tvUpdateStatus.text = getString(R.string.update_up_to_date)
             binding.btnDownloadUpdate.visibility = View.GONE
         }
 
         if (upstreamNewer) {
             binding.btnApplyApiVersion.visibility = View.VISIBLE
-            binding.btnApplyApiVersion.text = "Apply API Header $upstream"
+            binding.btnApplyApiVersion.text = getString(R.string.btn_apply_api_version, upstream)
         } else {
             binding.btnApplyApiVersion.visibility = View.GONE
         }
@@ -531,7 +662,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkForUpdatesNow(silent: Boolean) {
         if (!silent) {
-            setBusy(true, "Checking GitHub Releases & EU API…")
+            setBusy(true, getString(R.string.status_checking_updates))
         }
         lifecycleScope.launch {
             val res = AppUpdateChecker.checkForUpdates(
@@ -550,11 +681,11 @@ class MainActivity : AppCompatActivity() {
             refreshUpdateCard()
 
             val statusMsg = when {
-                res.appUpdate != null -> "New version available: v${res.appUpdate.versionName}"
+                res.appUpdate != null -> getString(R.string.update_available_banner, res.appUpdate.versionName)
                 res.upstreamClientVersionNewer && res.upstreamClientVersion != null ->
-                    "Toyota/Lexus EU API updated to ${res.upstreamClientVersion}"
+                    getString(R.string.upstream_api_changed, res.upstreamClientVersion)
                 res.error != null -> res.error
-                else -> "Up to date"
+                else -> getString(R.string.update_up_to_date)
             }
             prefs.appendLog("Update check: $statusMsg")
             setBusy(false, statusMsg)
@@ -566,11 +697,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun downloadAndInstallUpdate(info: AppUpdateInfo) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(
-                this,
-                "Allow \"Install unknown apps\" for MyToyota Widget, then tap Update again.",
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast.makeText(this, R.string.toast_allow_unknown_apps, Toast.LENGTH_LONG).show()
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:$packageName"),
@@ -579,7 +706,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        setBusy(true, "Downloading v${info.versionName}…")
+        setBusy(true, getString(R.string.status_downloading_update, info.versionName))
         binding.btnDownloadUpdate.isEnabled = false
         lifecycleScope.launch {
             try {
@@ -589,7 +716,7 @@ class MainActivity : AppCompatActivity() {
                     info.assetName,
                 )
                 prefs.appendLog("Downloaded ${info.assetName}, launching installer")
-                setBusy(false, "New version available: v${info.versionName}")
+                setBusy(false, getString(R.string.update_available_banner, info.versionName))
                 startActivity(AppUpdateDownloader.buildInstallIntent(this@MainActivity, apkFile))
             } catch (e: Exception) {
                 val err = e.message ?: "Update download failed"
@@ -605,9 +732,13 @@ class MainActivity : AppCompatActivity() {
     private fun refreshLogView() {
         val logs = prefs.getLogs()
         binding.tvActivityLog.text = if (logs.isEmpty()) {
-            "No activity yet."
+            getString(R.string.log_empty)
         } else {
             logs.joinToString("\n")
         }
+    }
+
+    companion object {
+        private const val STATE_ACTIVE_TAB = "active_tab"
     }
 }

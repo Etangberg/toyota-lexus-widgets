@@ -19,6 +19,7 @@
         android:orientation="horizontal">
 
         <ImageView
+            android:id="@+id/ivCar1x1"
             android:layout_width="11dp"
             android:layout_height="11dp"
             android:contentDescription="@string/cd_car"
@@ -47,6 +48,7 @@
         android:orientation="horizontal">
 
         <ImageView
+            android:id="@+id/ivClimate1x1"
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:contentDescription="@string/cd_climate"

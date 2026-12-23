@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot2x1"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_container"
@@ -19,6 +20,7 @@
         android:padding="4dp">
 
         <ImageView
+            android:id="@+id/ivClimate2x1"
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:contentDescription="@string/cd_climate"
@@ -30,10 +32,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
+            android:fontFamily="@font/nobel_bold"
             android:maxLines="1"
             android:text="21°"
             android:textColor="#FFF8FAFC"
-            android:fontFamily="@font/nobel_bold"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -49,6 +51,7 @@
         android:padding="4dp">
 
         <ImageView
+            android:id="@+id/ivHazard2x1"
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:contentDescription="@string/cd_hazards"
@@ -60,10 +63,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
+            android:fontFamily="@font/nobel_bold"
             android:maxLines="1"
             android:text="@string/btn_hazard_short"
             android:textColor="#FFF8FAFC"
-            android:fontFamily="@font/nobel_bold"
             android:textSize="11sp" />
     </LinearLayout>
 

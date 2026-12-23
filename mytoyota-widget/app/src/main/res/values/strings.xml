@@ -3,9 +3,121 @@
     <string name="app_name">MyToyota Widget</string>
     <string name="widget_name">MyToyota Controls (4×2)</string>
     <string name="widget_description">Start Climate, Hazard Lights, Lock, and Unlock your Toyota (Europe)</string>
+
     <string name="cd_refresh">Refresh vehicle status</string>
+    <string name="cd_car">Vehicle</string>
     <string name="cd_climate">Start or stop climate control</string>
     <string name="cd_hazards">Flash hazard lights</string>
     <string name="cd_lock">Lock doors</string>
     <string name="cd_unlock">Unlock doors</string>
+    <string name="cd_toggle_theme">Switch light or dark theme</string>
+    <string name="cd_brand_logo">Toyota emblem</string>
+
+    <string name="widget_setup_title">MyToyota Setup</string>
+    <string name="widget_tap_to_sign_in">Tap to sign in</string>
+
+    <string name="btn_sending">Sending…</string>
+    <string name="btn_confirm_climate">Confirm AC?</string>
+    <string name="btn_start_climate">Start Climate</string>
+    <string name="btn_stop_climate">Stop Climate</string>
+    <string name="btn_climate_temp">Climate %1$s</string>
+    <string name="btn_flashing">Flashing…</string>
+    <string name="btn_hazards">Hazards</string>
+    <string name="btn_hazards_on">Hazards On</string>
+    <string name="btn_hazards_off">Hazards Off</string>
+    <string name="btn_locking">Locking…</string>
+    <string name="btn_lock">Lock</string>
+    <string name="btn_unlocking">Unlocking…</string>
+    <string name="btn_confirm">Confirm?</string>
+    <string name="btn_unlock">Unlock</string>
+
+    <string name="state_locked">Locked</string>
+    <string name="state_unlocked">Unlocked</string>
+    <string name="state_ac_on">AC On</string>
+    <string name="state_ready">Ready</string>
+
+    <string name="status_starting_climate">Starting climate…</string>
+    <string name="status_stopping_climate">Stopping climate…</string>
+    <string name="status_triggering_hazards">Activating hazard lights…</string>
+    <string name="status_stopping_hazards">Stopping hazard lights…</string>
+    <string name="status_locking">Locking doors…</string>
+    <string name="status_unlocking">Unlocking doors…</string>
+    <string name="status_refreshing">Refreshing vehicle status…</string>
+    <string name="status_signing_in">Signing in to MyToyota Europe…</string>
+    <string name="status_loading_vehicles">Loading vehicles…</string>
+    <string name="status_no_vehicles">Signed in, but no connected vehicles found.</string>
+    <string name="status_connected">Connected to %1$s</string>
+
+    <string name="confirm_unlock_hint">Tap Unlock again to confirm</string>
+    <string name="confirm_climate_hint">Tap Climate again to confirm</string>
+
+    <string name="toast_enter_credentials">Enter your MyToyota email and password</string>
+    <string name="toast_sign_in_first">Sign in and select a vehicle first</string>
+    <string name="toast_pin_manual">Add manually: long-press Home Screen → Widgets → MyToyota 4×2</string>
+
+    <string name="badge_signed_in">Signed in: %1$s (Europe)</string>
+    <string name="badge_signed_out">Not signed in • Region: Europe (Sweden)</string>
+    <string name="banner_initial">Sign in with your MyToyota Europe account to activate the 4×2 widget.</string>
+
+    <string name="section_account">MyToyota Europe Account</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_sign_in">Sign In &amp; Sync</string>
+    <string name="btn_sign_out">Sign Out</string>
+
+    <string name="section_vehicle_climate">Vehicle &amp; Climate Settings</string>
+    <string name="hint_custom_vehicle_name">Widget display name (optional)</string>
+    <string name="btn_save">Save</string>
+    <string name="toast_vehicle_name_saved">Widget name saved: %1$s</string>
+    <string name="toast_vehicle_name_reset">Reset to default name: %1$s</string>
+    <string name="label_target_temp">Climate Target Temperature</string>
+    <string name="label_front_defrost">Include Front Defroster</string>
+    <string name="label_rear_defog">Include Rear Defogger</string>
+    <string name="label_steering_heater">Include Steering Wheel Heater</string>
+    <string name="label_confirm_unlock">Require double-tap to Unlock on widget</string>
+    <string name="label_confirm_climate">Require double-tap for Climate (saves quota)</string>
+    <string name="caps_fallback">Capabilities not reported (commands still enabled)</string>
+
+    <string name="section_widgets">Home Screen Widget</string>
+    <string name="section_widgets_subtitle">Control Climate, Hazard Lights, Lock, and Unlock right from your home screen.</string>
+    <string name="btn_add_widget_4x2">Add 4×2 Widget to Home Screen</string>
+
+    <string name="section_test_controls">Test Remote Commands</string>
+    <string name="btn_refresh_status">Refresh Live Status (Wake Car)</string>
+
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="label_widget_match_theme">Match home screen widget to theme</string>
+
+    <string name="section_updates">Updates &amp; API Status</string>
+    <string name="update_version_summary">Installed: v%1$s • API header: %2$s</string>
+    <string name="update_up_to_date">Up to date (checked daily via GitHub Releases &amp; pytoyoda)</string>
+    <string name="update_available_banner">New version available: v%1$s</string>
+    <string name="upstream_api_changed">Toyota/Lexus EU API updated to %1$s — apply header now or update the app.</string>
+    <string name="btn_check_updates">Check for Updates</string>
+    <string name="btn_download_update">Download &amp; Update (v%1$s)</string>
+    <string name="btn_apply_api_version">Apply API Header %1$s</string>
+    <string name="btn_reset_api_version">Reset API Header</string>
+    <string name="status_checking_updates">Checking GitHub Releases &amp; EU API…</string>
+    <string name="status_downloading_update">Downloading v%1$s…</string>
+    <string name="toast_allow_unknown_apps">Allow \"Install unknown apps\" for MyToyota Widget, then tap Update again.</string>
+    <string name="toast_api_version_applied">Now sending EU API header %1$s</string>
+    <string name="toast_api_version_reset">API header reset to built-in %1$s</string>
+
+    <string name="nav_vehicle">Climate</string>
+    <string name="nav_widgets">Widget</string>
+    <string name="nav_remote">Remote</string>
+    <string name="nav_account">Account</string>
+    <string name="brand_wordmark">TOYOTA</string>
+    <string name="brand_subtitle">MYTOYOTA WIDGET</string>
+    <string name="section_comfort">Cabin &amp; Comfort</string>
+    <string name="section_safety">Widget Safety</string>
+    <string name="signed_out_tab_hint">Sign in on the Account tab to configure your Toyota vehicle, widget, and remote commands.</string>
+    <string name="btn_go_to_account">Go to Account</string>
+
+    <string name="section_log">Activity Log</string>
+    <string name="btn_clear">Clear</string>
+    <string name="log_empty">No activity yet.</string>
 </resources>

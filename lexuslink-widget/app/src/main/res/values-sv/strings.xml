@@ -139,6 +139,14 @@
     <string name="signed_out_tab_hint">Logga in under fliken Konto för att konfigurera din Lexus, widgetar och fjärrkommandon.</string>
     <string name="btn_go_to_account">Gå till Konto</string>
 
+    <string name="section_appearance">Utseende</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Mörkt</string>
+    <string name="theme_light">Ljust</string>
+    <string name="label_widget_match_theme">Anpassa hemskärmswidgetar efter tema</string>
+    <string name="cd_toggle_theme">Byt mellan ljust och mörkt tema</string>
+    <string name="cd_brand_logo">Lexus-logotyp</string>
+
     <string name="section_log">Aktivitetslogg</string>
     <string name="btn_clear">Rensa</string>
     <string name="log_empty">Ingen aktivitet ännu.</string>

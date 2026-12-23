@@ -1,16 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="surface_bg">#08090C</color>
-    <color name="card_bg">#111319</color>
-    <color name="card_bg_elevated">#181B24</color>
-    <color name="card_stroke">#33C9A96E</color>
-    <color name="divider_hairline">#1AFFFFFF</color>
-    <color name="nav_bg">#0D0F15</color>
-    <color name="nav_indicator">#24C9A96E</color>
-    <color name="text_primary">#F2F4F8</color>
-    <color name="text_secondary">#8E95A4</color>
-    <color name="lexus_gold">#C9A96E</color>
-    <color name="lexus_gold_bright">#DEC28B</color>
-    <color name="lexus_gold_subtle">#1FC9A96E</color>
-    <color name="accent_blue">#68B8E8</color>
+    <!-- Lexus Sonic Silver-Grey Light Theme (inspired by lexus.se / Sonic Silver) -->
+    <color name="surface_bg">#E2E5E9</color>
+    <color name="card_bg">#F4F5F7</color>
+    <color name="card_bg_elevated">#DCE1E8</color>
+    <color name="card_stroke">#C3C9D2</color>
+    <color name="divider_hairline">#1C141820</color>
+    <color name="nav_bg">#ECEEF1</color>
+    <color name="nav_indicator">#1A1A1E26</color>
+    <color name="text_primary">#12151C</color>
+    <color name="text_secondary">#525B69</color>
+    <color name="lexus_gold">#1A1E26</color>
+    <color name="lexus_gold_bright">#1A1E26</color>
+    <color name="lexus_section_label">#7A5E2F</color>
+    <color name="lexus_gold_subtle">#DCE1E8</color>
+    <color name="on_primary_btn">#F5F6F8</color>
+    <color name="slider_track_inactive">#3012151C</color>
+    <color name="header_start">#EFF1F4</color>
+    <color name="header_end">#D9DDE3</color>
+    <color name="panel_start">#EAECEF</color>
+    <color name="panel_end">#DFE3E9</color>
+    <color name="panel_stroke">#C2C8D1</color>
+    <color name="badge_fill">#14141820</color>
+    <color name="badge_stroke">#33141820</color>
+    <color name="accent_blue">#0284C7</color>
 </resources>

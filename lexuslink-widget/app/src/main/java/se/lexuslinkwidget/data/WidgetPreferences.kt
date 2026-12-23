@@ -2,6 +2,8 @@ package se.lexuslinkwidget.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import se.lexuslinkwidget.api.ClimateStartOptions
@@ -17,6 +19,22 @@ import se.lexuslinkwidget.update.AppUpdateInfo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+enum class AppThemeMode(val wireValue: String, val nightMode: Int) {
+    SYSTEM("system", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
+    DARK("dark", AppCompatDelegate.MODE_NIGHT_YES),
+    LIGHT("light", AppCompatDelegate.MODE_NIGHT_NO),
+    ;
+
+    fun applyNightMode() {
+        AppCompatDelegate.setDefaultNightMode(nightMode)
+    }
+
+    companion object {
+        fun fromWire(value: String?): AppThemeMode =
+            entries.firstOrNull { it.wireValue.equals(value, ignoreCase = true) } ?: SYSTEM
+    }
+}
 
 class WidgetPreferences(context: Context) : TokenStore {
 
@@ -403,6 +421,28 @@ class WidgetPreferences(context: Context) : TokenStore {
             .apply()
     }
 
+    // --- Appearance / theme preferences ---
+
+    var themeMode: AppThemeMode
+        get() = AppThemeMode.fromWire(uiPrefs.getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.wireValue))
+        set(value) = uiPrefs.edit().putString(KEY_THEME_MODE, value.wireValue).apply()
+
+    var widgetMatchesTheme: Boolean
+        get() = uiPrefs.getBoolean(KEY_WIDGET_MATCH_THEME, true)
+        set(value) = uiPrefs.edit().putBoolean(KEY_WIDGET_MATCH_THEME, value).apply()
+
+    fun shouldUseLightWidget(context: Context): Boolean {
+        if (!widgetMatchesTheme) return false
+        return when (themeMode) {
+            AppThemeMode.LIGHT -> true
+            AppThemeMode.DARK -> false
+            AppThemeMode.SYSTEM -> {
+                val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                nightMask != Configuration.UI_MODE_NIGHT_YES
+            }
+        }
+    }
+
     // --- Diagnostics log (last 20 entries) ---
 
     fun appendLog(entry: String) {
@@ -479,6 +519,8 @@ class WidgetPreferences(context: Context) : TokenStore {
 
         private const val KEY_CONFIRM_ACTION = "confirm_action"
         private const val KEY_CONFIRM_UNTIL = "confirm_until"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_WIDGET_MATCH_THEME = "widget_match_theme"
         private const val KEY_ACTIVITY_LOG = "activity_log"
     }
 }

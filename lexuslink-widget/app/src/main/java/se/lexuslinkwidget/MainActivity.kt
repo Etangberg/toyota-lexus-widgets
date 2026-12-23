@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +29,7 @@ import se.lexuslinkwidget.api.LexusConstants
 import se.lexuslinkwidget.api.RemoteCommandType
 import se.lexuslinkwidget.api.SeatMode
 import se.lexuslinkwidget.api.VehicleSummary
+import se.lexuslinkwidget.data.AppThemeMode
 import se.lexuslinkwidget.data.WidgetPreferences
 import se.lexuslinkwidget.databinding.ActivityMainBinding
 import se.lexuslinkwidget.update.AppUpdateChecker
@@ -49,6 +51,7 @@ class MainActivity : AppCompatActivity() {
 
     private var discoveredVehicles: List<VehicleSummary> = emptyList()
     private var activeTabId: Int = R.id.nav_vehicle
+    private var isUpdatingThemeUi: Boolean = false
 
     private val seatModes = listOf(
         SeatMode.OFF,
@@ -65,9 +68,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        val isLightTheme = !isNightModeActive()
         val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-        insetsController.isAppearanceLightStatusBars = false
-        insetsController.isAppearanceLightNavigationBars = false
+        insetsController.isAppearanceLightStatusBars = isLightTheme
+        insetsController.isAppearanceLightNavigationBars = isLightTheme
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -85,8 +89,11 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermissionIfNeeded()
 
         val focusUpdates = intent?.getBooleanExtra(AppUpdateNotifier.EXTRA_FOCUS_UPDATES, false) == true
+        val restoredTab = savedInstanceState?.getInt(STATE_ACTIVE_TAB, 0) ?: 0
         val initialTab = when {
-            focusUpdates || !prefs.isSignedIn() -> R.id.nav_account
+            focusUpdates -> R.id.nav_account
+            restoredTab != 0 -> restoredTab
+            !prefs.isSignedIn() -> R.id.nav_account
             else -> R.id.nav_vehicle
         }
         binding.bottomNav.selectedItemId = initialTab
@@ -100,10 +107,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_ACTIVE_TAB, activeTabId)
+    }
+
     override fun onResume() {
         super.onResume()
         refreshUpdateCard()
         refreshLogView()
+        LexusWidgetUpdater.updateAllWidgets(this)
+    }
+
+    private fun isNightModeActive(): Boolean {
+        val nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return nightMask == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun applyThemeSelection(mode: AppThemeMode) {
+        if (mode == prefs.themeMode) return
+        prefs.themeMode = mode
+        LexusWidgetUpdater.updateAllWidgets(this)
+        mode.applyNightMode()
     }
 
     private fun applySystemBarInsets() {
@@ -149,6 +174,27 @@ class MainActivity : AppCompatActivity() {
 
         binding.pillHeaderVehicle.setOnClickListener {
             binding.bottomNav.selectedItemId = if (prefs.isSignedIn()) R.id.nav_vehicle else R.id.nav_account
+        }
+
+        binding.btnToggleTheme.setOnClickListener {
+            val target = if (isNightModeActive()) AppThemeMode.LIGHT else AppThemeMode.DARK
+            applyThemeSelection(target)
+        }
+
+        binding.toggleThemeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingThemeUi) return@addOnButtonCheckedListener
+            val mode = when (checkedId) {
+                R.id.btnThemeDark -> AppThemeMode.DARK
+                R.id.btnThemeLight -> AppThemeMode.LIGHT
+                else -> AppThemeMode.SYSTEM
+            }
+            applyThemeSelection(mode)
+        }
+
+        binding.switchWidgetMatchTheme.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingThemeUi) return@setOnCheckedChangeListener
+            prefs.widgetMatchesTheme = isChecked
+            LexusWidgetUpdater.updateAllWidgets(this)
         }
 
         binding.btnSignIn.setOnClickListener {
@@ -446,6 +492,16 @@ class MainActivity : AppCompatActivity() {
         binding.switchConfirmUnlock.isChecked = prefs.confirmUnlock
         binding.switchConfirmClimate.isChecked = prefs.confirmClimate
 
+        isUpdatingThemeUi = true
+        val themeBtnId = when (prefs.themeMode) {
+            AppThemeMode.DARK -> R.id.btnThemeDark
+            AppThemeMode.LIGHT -> R.id.btnThemeLight
+            AppThemeMode.SYSTEM -> R.id.btnThemeSystem
+        }
+        binding.toggleThemeGroup.check(themeBtnId)
+        binding.switchWidgetMatchTheme.isChecked = prefs.widgetMatchesTheme
+        isUpdatingThemeUi = false
+
         updateSignedInUi(prefs.isSignedIn())
         if (prefs.selectedVin.isNotBlank()) {
             binding.etCustomVehicleName.setText(prefs.getCustomVehicleName())
@@ -730,5 +786,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             logs.joinToString("\n")
         }
+    }
+
+    companion object {
+        private const val STATE_ACTIVE_TAB = "active_tab"
     }
 }

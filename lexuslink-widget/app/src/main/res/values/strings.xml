@@ -139,6 +139,14 @@
     <string name="signed_out_tab_hint">Sign in on the Account tab to configure your Lexus vehicle, widgets, and remote commands.</string>
     <string name="btn_go_to_account">Go to Account</string>
 
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="label_widget_match_theme">Match home screen widgets to theme</string>
+    <string name="cd_toggle_theme">Switch light or dark theme</string>
+    <string name="cd_brand_logo">Lexus emblem</string>
+
     <string name="section_log">Activity Log</string>
     <string name="btn_clear">Clear</string>
     <string name="log_empty">No activity yet.</string>

@@ -6,13 +6,17 @@ local.properties
 *.iml
 .idea/
 
-# Keystores, secrets & licensed commercial font binaries
+# Keystores, secrets, licensed fonts & proprietary brand logo PNGs
 *.jks
 *.keystore
 *.p12
 *.pem
 *.otf
 *.ttf
+**/logo_*_brand.png
+**/logo_*_dark.png
+**/logo_*_light.png
+**/ic_launcher_emblem.png
 google-services.json
 
 # Built APK binaries (distributed via GitHub Releases, not git history)

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.LexusLinkWidget" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.LexusLinkWidget" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/lexus_gold</item>
-        <item name="colorOnPrimary">#0A0B0E</item>
+        <item name="colorOnPrimary">@color/on_primary_btn</item>
         <item name="colorSecondary">@color/accent_blue</item>
         <item name="colorSecondaryContainer">@color/nav_indicator</item>
         <item name="colorOnSecondaryContainer">@color/lexus_gold_bright</item>
